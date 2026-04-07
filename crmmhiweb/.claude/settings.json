@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/Ken/Documents/MyvanHoldingsIncAPI/MHIMOBILECRM/**)",
+      "Read(//c/Users/Ken/Documents/MyvanHoldingsIncAPI/CRM-API-/CRM/**)",
+      "Read(//c/Users/Ken/Documents/MyvanHoldingsIncAPI/Sales/**)"
+    ]
+  }
+}

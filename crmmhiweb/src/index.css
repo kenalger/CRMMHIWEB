@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 142 50% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 142 50% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 142 50% 8%;
+    --primary: 142 71% 38%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 142 30% 94%;
+    --secondary-foreground: 142 50% 15%;
+    --muted: 142 20% 95%;
+    --muted-foreground: 142 20% 40%;
+    --accent: 142 30% 92%;
+    --accent-foreground: 142 50% 15%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 142 71% 38%;
+    --input: 142 71% 38%;
+    --ring: 142 71% 38%;
+    --radius: 0.625rem;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 142 50% 10%;
+    --sidebar-primary: 142 71% 38%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 142 30% 94%;
+    --sidebar-accent-foreground: 142 50% 15%;
+    --sidebar-border: 142 71% 38%;
+    --sidebar-ring: 142 71% 38%;
+  }
+
+  .dark {
+    --background: 142 40% 6%;
+    --foreground: 0 0% 98%;
+    --card: 142 35% 9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 142 35% 9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 142 71% 45%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 142 25% 15%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 142 25% 15%;
+    --muted-foreground: 142 15% 60%;
+    --accent: 142 25% 15%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 142 71% 38%;
+    --input: 142 71% 38%;
+    --ring: 142 71% 45%;
+    --sidebar-background: 142 40% 6%;
+    --sidebar-foreground: 142 15% 72%;
+    --sidebar-primary: 142 71% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 142 25% 12%;
+    --sidebar-accent-foreground: 142 15% 92%;
+    --sidebar-border: 142 71% 38%;
+    --sidebar-ring: 142 71% 45%;
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+    box-shadow: none !important;
+  }
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    margin: 0;
+  }
+}
+
+[data-sidebar="sidebar"] {
+  background-color: hsl(0 0% 100%);
+  color: hsl(142 71% 25%);
+}
+[data-sidebar="menu-button"] {
+  color: hsl(142 71% 25%) !important;
+}
+[data-sidebar="menu-button"] svg {
+  color: hsl(142 71% 25%) !important;
+}
+[data-sidebar="group-label"] {
+  color: hsl(142 40% 40%);
+}
+
+:root {
+  --sidebar: hsl(0 0% 100%);
+  --sidebar-foreground: hsl(142 50% 10%);
+  --sidebar-primary: hsl(142 71% 38%);
+  --sidebar-primary-foreground: hsl(0 0% 100%);
+  --sidebar-accent: hsl(142 30% 94%);
+  --sidebar-accent-foreground: hsl(142 50% 15%);
+  --sidebar-border: hsl(142 71% 38%);
+  --sidebar-ring: hsl(142 71% 38%);
+}
+
+.dark {
+  --sidebar: hsl(142 40% 6%);
+  --sidebar-foreground: hsl(142 15% 72%);
+  --sidebar-primary: hsl(142 71% 45%);
+  --sidebar-primary-foreground: hsl(0 0% 100%);
+  --sidebar-accent: hsl(142 25% 12%);
+  --sidebar-accent-foreground: hsl(142 15% 92%);
+  --sidebar-border: hsl(142 71% 38%);
+  --sidebar-ring: hsl(142 71% 45%);
+}
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}

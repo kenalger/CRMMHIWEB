@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s -w \"\\\\nHTTP_STATUS:%{http_code}\" --connect-timeout 5 http://localhost:5036/api/auth/login -X POST -H \"Content-Type: application/json\" -d '{\"\"email\"\":\"\"test@test.com\"\",\"\"password\"\":\"\"test\"\"}')",
+      "Bash(netstat -ano)",
+      "Bash(grep -E \"\\\\.\\(ts|tsx|js|jsx\\)$\")",
+      "Read(//c/Users/Ken/Documents/MyvanHoldingsIncAPI/MobileCRM/MobileCRM/**)",
+      "Read(//c/Users/Ken/Documents/MyvanHoldingsIncAPI/MobileCRM/**)",
+      "Bash(findstr :5036)",
+      "Bash(tasklist /FI \"PID eq 23192\" /FO LIST)"
+    ]
+  }
+}
