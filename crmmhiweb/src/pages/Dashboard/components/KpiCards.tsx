@@ -1,4 +1,8 @@
-import { Users, TrendingUp, TrendingDown, DollarSign } from 'lucide-react'
+import { Users, TrendingUp, TrendingDown } from 'lucide-react'
+
+const PhpIcon = ({ className }: { className?: string }) => (
+  <span className={className}>₱</span>
+)
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { DashboardSummary } from '@/types/dashboard.types'
@@ -19,7 +23,7 @@ const cardConfig = [
     accentClass: 'bg-blue-500',
   },
   {
-    title: 'Opportunities',
+    title: 'Deals',
     key: 'opportunitiesCount' as const,
     changeKey: 'opportunitiesChange' as const,
     icon: TrendingUp,
@@ -31,11 +35,11 @@ const cardConfig = [
     title: 'Pipeline Value',
     key: 'activeOpportunitiesAmount' as const,
     changeKey: undefined,
-    icon: DollarSign,
+    icon: PhpIcon,
     format: (n: number) =>
-      n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }),
-    iconClass: 'bg-emerald-100 text-emerald-600',
-    accentClass: 'bg-emerald-500',
+      n.toLocaleString('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 }),
+    iconClass: 'bg-primary/10 text-primary',
+    accentClass: 'bg-primary',
   },
 ]
 

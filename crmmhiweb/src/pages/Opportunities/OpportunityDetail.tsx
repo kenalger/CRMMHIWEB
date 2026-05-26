@@ -14,10 +14,11 @@ import { getErrorMessage } from '@/services/api'
 import { ROUTES } from '@/router/routes'
 import { ActivityLog } from './components/ActivityLog'
 import { EditOpportunityModal } from './components/EditOpportunityModal'
+import { ReassignmentHistory } from './components/ReassignmentHistory'
 import type { OpportunityResponse } from '@/types/opportunity.types'
 
 function formatCurrency(amount: number) {
-  return amount.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+  return amount.toLocaleString('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 })
 }
 
 export function OpportunityDetail() {
@@ -37,7 +38,7 @@ export function OpportunityDetail() {
   }, [id])
 
   if (isLoading) return <PageLoader />
-  if (!opp) return <p className="text-muted-foreground">Opportunity not found.</p>
+  if (!opp) return <p className="text-muted-foreground">Deal not found.</p>
 
   const fields = [
     { label: 'Item', value: opp.item },
@@ -53,14 +54,16 @@ export function OpportunityDetail() {
   return (
     <div className="space-y-4 max-w-2xl">
       <Button variant="ghost" size="sm" onClick={() => navigate(ROUTES.OPPORTUNITIES)}>
-        <ArrowLeft className="h-4 w-4 mr-1" /> Opportunities
+        <ArrowLeft className="h-4 w-4 mr-1" /> Deals
       </Button>
       <PageHeader
         title={opp.name}
         action={
-          <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
-            <Edit className="h-4 w-4 mr-1" /> Edit
-          </Button>
+          opp.status !== 'Won' && opp.status !== 'Lost' ? (
+            <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+              <Edit className="h-4 w-4 mr-1" /> Edit
+            </Button>
+          ) : undefined
         }
       />
       <Card>
@@ -85,7 +88,8 @@ export function OpportunityDetail() {
           </dl>
         </CardContent>
       </Card>
-      {id && <ActivityLog opportunityId={id} />}
+      {id && <ReassignmentHistory opportunityId={id} />}
+      {id && <ActivityLog opportunityId={id} dealStatus={opp.status} />}
 
       <EditOpportunityModal
         open={editOpen}

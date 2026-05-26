@@ -81,7 +81,7 @@ export function ContactDetail() {
 
       <div className="flex gap-2">
         <Button variant="outline" size="sm" onClick={() => setNewOppOpen(true)}>
-          <TrendingUp className="h-4 w-4 mr-1" /> Create Opportunity
+          <TrendingUp className="h-4 w-4 mr-1" /> Create Deal
         </Button>
       </div>
 

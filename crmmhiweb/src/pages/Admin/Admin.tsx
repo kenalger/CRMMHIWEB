@@ -33,8 +33,9 @@ export function Admin() {
       <Tabs defaultValue="contacts">
         <TabsList>
           <TabsTrigger value="contacts">Contacts ({contacts.length})</TabsTrigger>
-          <TabsTrigger value="prospects">Prospects ({prospects.length})</TabsTrigger>
-          <TabsTrigger value="tasks">Tasks ({tasks.length})</TabsTrigger>
+          <TabsTrigger value="prospects">Deals ({prospects.length})</TabsTrigger>
+          {/* Tasks tab temporarily hidden — restore by un-commenting this trigger and the matching TabsContent below. */}
+          {/* <TabsTrigger value="tasks">Tasks ({tasks.length})</TabsTrigger> */}
         </TabsList>
 
         <TabsContent value="contacts" className="mt-4">
@@ -108,7 +109,7 @@ export function Admin() {
                       </Link>
                     </TableCell>
                     <TableCell className="font-medium">
-                      {p.amount.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })}
+                      {p.amount.toLocaleString('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 })}
                     </TableCell>
                     <TableCell className="text-sm">{p.salesStageName ?? '—'}</TableCell>
                     <TableCell><StatusBadge status={p.status} /></TableCell>

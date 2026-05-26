@@ -15,6 +15,15 @@ import {
 import { Button } from '@/components/ui/button'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+
+const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 50, 100]
 
 interface DataTableProps<TData> {
   columns: ColumnDef<TData>[]
@@ -24,6 +33,9 @@ interface DataTableProps<TData> {
   totalPages?: number
   onPageChange?: (page: number) => void
   total?: number
+  pageSize?: number
+  onPageSizeChange?: (pageSize: number) => void
+  pageSizeOptions?: number[]
 }
 
 export function DataTable<TData>({
@@ -34,6 +46,9 @@ export function DataTable<TData>({
   totalPages = 1,
   onPageChange,
   total,
+  pageSize,
+  onPageSizeChange,
+  pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
 }: DataTableProps<TData>) {
   const table = useReactTable({
     data,
@@ -92,11 +107,33 @@ export function DataTable<TData>({
         </Table>
       </div>
 
-      {onPageChange && totalPages > 1 && (
-        <div className="flex items-center justify-between px-1">
-          <p className="text-sm text-muted-foreground">
-            {total !== undefined ? `${total.toLocaleString()} total results` : ''}
-          </p>
+      {onPageChange && (
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-1">
+          <div className="flex items-center gap-4">
+            <p className="text-sm text-muted-foreground">
+              {total !== undefined ? `${total.toLocaleString()} total results` : ''}
+            </p>
+            {onPageSizeChange && pageSize !== undefined && (
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-muted-foreground">Rows per page</span>
+                <Select
+                  value={String(pageSize)}
+                  onValueChange={(value) => onPageSizeChange(Number(value))}
+                >
+                  <SelectTrigger className="h-8 w-[72px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {pageSizeOptions.map((option) => (
+                      <SelectItem key={option} value={String(option)}>
+                        {option}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </div>
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
@@ -108,7 +145,7 @@ export function DataTable<TData>({
               <ChevronLeft className="h-4 w-4" />
             </Button>
             <span className="text-sm font-medium min-w-[80px] text-center">
-              Page {page} of {totalPages}
+              Page {page} of {Math.max(totalPages, 1)}
             </span>
             <Button
               variant="outline"

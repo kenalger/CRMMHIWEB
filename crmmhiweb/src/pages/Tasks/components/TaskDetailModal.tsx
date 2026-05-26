@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { format } from 'date-fns'
-import { CheckCircle2, Edit, RotateCcw, XCircle } from 'lucide-react'
+import { CheckCircle2, Edit, RotateCcw, UserRoundCog, XCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { LoadingButton } from '@/components/shared/LoadingButton'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -10,26 +11,10 @@ import { StatusBadge } from '@/components/shared/StatusBadge'
 import { PageLoader } from '@/components/shared/LoadingSpinner'
 import { tasksService } from '@/services/tasksService'
 import { getErrorMessage } from '@/services/api'
+import { useAuthStore } from '@/store/useAuthStore'
 import { EditTaskModal } from './EditTaskModal'
+import { ReassignTaskModal } from './ReassignTaskModal'
 import type { TaskResponse } from '@/types/task.types'
-
-const modalStyle = {
-  ['--background' as string]: '0 0% 100%',
-  ['--foreground' as string]: '142 50% 8%',
-  ['--card' as string]: '0 0% 100%',
-  ['--card-foreground' as string]: '142 50% 8%',
-  ['--popover' as string]: '0 0% 100%',
-  ['--popover-foreground' as string]: '142 50% 8%',
-  ['--muted-foreground' as string]: '142 20% 40%',
-  ['--muted' as string]: '142 20% 95%',
-  ['--accent' as string]: '142 30% 92%',
-  ['--accent-foreground' as string]: '142 50% 15%',
-  ['--border' as string]: '142 71% 38%',
-  ['--input' as string]: '142 71% 38%',
-  ['--ring' as string]: '142 71% 38%',
-  backgroundColor: 'hsl(0 0% 100%)',
-  color: 'hsl(142 50% 8%)',
-}
 
 interface TaskDetailModalProps {
   open: boolean
@@ -42,7 +27,10 @@ export function TaskDetailModal({ open, onOpenChange, taskId, onSuccess }: TaskD
   const [task, setTask] = useState<TaskResponse | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
+  const [reassignOpen, setReassignOpen] = useState(false)
   const [isChangingStatus, setIsChangingStatus] = useState(false)
+  const user = useAuthStore((s) => s.user)
+  const canReassign = user?.role === 'Admin' || user?.role === 'CoAdmin' || user?.role === 'Supervisor'
   const [confirmAction, setConfirmAction] = useState<{
     title: string; message: string; newStatus: string
   } | null>(null)
@@ -75,13 +63,20 @@ export function TaskDetailModal({ open, onOpenChange, taskId, onSuccess }: TaskD
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-lg" style={modalStyle}>
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader className="flex flex-row items-center justify-between pr-8">
             <DialogTitle>Task Details</DialogTitle>
             {task && (
-              <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
-                <Edit className="h-4 w-4 mr-1" /> Edit
-              </Button>
+              <div className="flex gap-2">
+                {canReassign && (
+                  <Button variant="outline" size="sm" onClick={() => setReassignOpen(true)}>
+                    <UserRoundCog className="h-4 w-4 mr-1" /> Reassign
+                  </Button>
+                )}
+                <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+                  <Edit className="h-4 w-4 mr-1" /> Edit
+                </Button>
+              </div>
             )}
           </DialogHeader>
 
@@ -116,14 +111,13 @@ export function TaskDetailModal({ open, onOpenChange, taskId, onSuccess }: TaskD
               {task.status === 'Pending' ? (
                 <div className="grid grid-cols-2 gap-2 mt-2">
                   <Button
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white"
                     onClick={() => setConfirmAction({ title: 'Task is Completed', message: 'Mark this task as completed?', newStatus: 'Completed' })}
                   >
                     <CheckCircle2 className="h-4 w-4 mr-1.5" />
                     Task is Completed
                   </Button>
                   <Button
-                    className="bg-red-600 hover:bg-red-700 text-white"
+                    variant="destructive"
                     onClick={() => setConfirmAction({ title: 'Unable to Complete', message: 'Mark this task as unable to complete?', newStatus: 'Unable to Complete' })}
                   >
                     <XCircle className="h-4 w-4 mr-1.5" />
@@ -147,19 +141,32 @@ export function TaskDetailModal({ open, onOpenChange, taskId, onSuccess }: TaskD
       </Dialog>
 
       {task && (
-        <EditTaskModal
-          open={editOpen}
-          onOpenChange={setEditOpen}
-          taskId={task.id}
-          onSuccess={(updated) => {
-            setTask(updated)
-            onSuccess?.()
-          }}
-        />
+        <>
+          <EditTaskModal
+            open={editOpen}
+            onOpenChange={setEditOpen}
+            taskId={task.id}
+            onSuccess={(updated) => {
+              setTask(updated)
+              onSuccess?.()
+            }}
+          />
+          {canReassign && (
+            <ReassignTaskModal
+              open={reassignOpen}
+              onOpenChange={setReassignOpen}
+              task={task}
+              onSuccess={(updated) => {
+                setTask(updated)
+                onSuccess?.()
+              }}
+            />
+          )}
+        </>
       )}
 
       <Dialog open={confirmAction !== null} onOpenChange={(open) => { if (!open) setConfirmAction(null) }}>
-        <DialogContent className="sm:max-w-sm" style={modalStyle}>
+        <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>{confirmAction?.title}</DialogTitle>
           </DialogHeader>
@@ -168,12 +175,13 @@ export function TaskDetailModal({ open, onOpenChange, taskId, onSuccess }: TaskD
             <Button variant="outline" onClick={() => setConfirmAction(null)} disabled={isChangingStatus}>
               Cancel
             </Button>
-            <Button
+            <LoadingButton
               onClick={() => confirmAction && void handleChangeStatus(confirmAction.newStatus)}
-              disabled={isChangingStatus}
+              loading={isChangingStatus}
+              loadingText="Saving..."
             >
-              {isChangingStatus ? 'Saving...' : 'Confirm'}
-            </Button>
+              Confirm
+            </LoadingButton>
           </div>
         </DialogContent>
       </Dialog>

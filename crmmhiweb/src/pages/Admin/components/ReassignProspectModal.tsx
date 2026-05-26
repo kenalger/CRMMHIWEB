@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { LoadingButton } from '@/components/shared/LoadingButton'
 import { Textarea } from '@/components/ui/textarea'
 import {
   Dialog,
@@ -64,7 +65,7 @@ export function ReassignProspectModal({ open, onOpenChange, prospectId, prospect
         newOwnerUserId: Number(values.newOwnerUserId),
         reason: values.reason || undefined,
       })
-      toast.success('Prospect reassigned')
+      toast.success('Deal reassigned')
       handleOpenChange(false)
       onSuccess?.()
     } catch (error) {
@@ -78,7 +79,7 @@ export function ReassignProspectModal({ open, onOpenChange, prospectId, prospect
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Reassign Prospect</DialogTitle>
+          <DialogTitle>Reassign Deal</DialogTitle>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">
           Reassign <span className="font-medium">{prospectName}</span> to a different team member.
@@ -109,10 +110,10 @@ export function ReassignProspectModal({ open, onOpenChange, prospectId, prospect
               </FormItem>
             )} />
             <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>Cancel</Button>
-              <Button type="submit" disabled={isLoading}>
-                {isLoading ? 'Reassigning...' : 'Reassign'}
-              </Button>
+              <Button type="button" variant="outline" onClick={() => handleOpenChange(false)} disabled={isLoading}>Cancel</Button>
+              <LoadingButton type="submit" loading={isLoading} loadingText="Reassigning...">
+                Reassign
+              </LoadingButton>
             </div>
           </form>
         </Form>

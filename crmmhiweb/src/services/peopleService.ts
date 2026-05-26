@@ -1,27 +1,41 @@
 import { api } from './api'
 import type { PagedResponse } from '@/types/common.types'
 import type {
-  ConvertPersonRequest,
-  ConvertPersonResponse,
   CreatePersonRequest,
   PersonResponse,
   UpdatePersonRequest,
 } from '@/types/person.types'
 
 export const peopleService = {
-  getAll: (page = 1, pageSize = 20, search?: string, status?: string, sourceId?: string) => {
+  getAll: (
+    page = 1,
+    pageSize = 20,
+    search?: string,
+    status?: string,
+    sourceId?: string,
+    unowned = false,
+  ) => {
     const params: Record<string, string> = { page: String(page), pageSize: String(pageSize) }
     if (search) params.search = search
     if (status) params.status = status
     if (sourceId) params.sourceId = sourceId
+    if (unowned) params.unowned = 'true'
     return api.get<PagedResponse<PersonResponse>>('/api/people', { params })
   },
 
-  getMyContacts: (page = 1, pageSize = 20, search?: string, status?: string, sourceId?: string) => {
+  getMyContacts: (
+    page = 1,
+    pageSize = 20,
+    search?: string,
+    status?: string,
+    sourceId?: string,
+    unowned = false,
+  ) => {
     const params: Record<string, string> = { page: String(page), pageSize: String(pageSize) }
     if (search) params.search = search
     if (status) params.status = status
     if (sourceId) params.sourceId = sourceId
+    if (unowned) params.unowned = 'true'
     return api.get<PagedResponse<PersonResponse>>('/api/people/my-contacts', { params })
   },
 
@@ -34,9 +48,10 @@ export const peopleService = {
   update: (id: string, data: UpdatePersonRequest) =>
     api.post<PersonResponse>(`/api/people/${id}/update`, data),
 
-  convert: (id: string, data: ConvertPersonRequest) =>
-    api.post<ConvertPersonResponse>(`/api/people/${id}/convert`, data),
-
   changeStatus: (id: string, status: string) =>
-    api.patch<PersonResponse>(`/api/people/${id}/status`, { status }),
+    api.post<PersonResponse>(`/api/people/${id}/status`, { status }),
+
+  /** Reassign a contact. Pass newOwnerUserId = null to release it. */
+  reassign: (id: string, newOwnerUserId: number | null) =>
+    api.post<PersonResponse>(`/api/people/${id}/reassign`, { newOwnerUserId }),
 }

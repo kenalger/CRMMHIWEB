@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { LoadingButton } from '@/components/shared/LoadingButton'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -33,24 +34,6 @@ const schema = z.object({
 })
 
 type FormValues = z.infer<typeof schema>
-
-const modalStyle = {
-  ['--background' as string]: '0 0% 100%',
-  ['--foreground' as string]: '142 50% 8%',
-  ['--card' as string]: '0 0% 100%',
-  ['--card-foreground' as string]: '142 50% 8%',
-  ['--popover' as string]: '0 0% 100%',
-  ['--popover-foreground' as string]: '142 50% 8%',
-  ['--muted-foreground' as string]: '142 20% 40%',
-  ['--muted' as string]: '142 20% 95%',
-  ['--accent' as string]: '142 30% 92%',
-  ['--accent-foreground' as string]: '142 50% 15%',
-  ['--border' as string]: '142 71% 38%',
-  ['--input' as string]: '142 71% 38%',
-  ['--ring' as string]: '142 71% 38%',
-  backgroundColor: 'hsl(0 0% 100%)',
-  color: 'hsl(142 50% 8%)',
-}
 
 interface EditTaskModalProps {
   open: boolean
@@ -112,7 +95,7 @@ export function EditTaskModal({ open, onOpenChange, taskId, onSuccess }: EditTas
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-lg" style={modalStyle}>
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Edit Task</DialogTitle>
         </DialogHeader>
@@ -166,12 +149,12 @@ export function EditTaskModal({ open, onOpenChange, taskId, onSuccess }: EditTas
                 </FormItem>
               )} />
               <div className="flex justify-end gap-2 pt-2">
-                <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
+                <Button type="button" variant="outline" onClick={() => handleOpenChange(false)} disabled={isLoading}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={isLoading}>
-                  {isLoading ? 'Saving...' : 'Update Task'}
-                </Button>
+                <LoadingButton type="submit" loading={isLoading} loadingText="Saving...">
+                  Update Task
+                </LoadingButton>
               </div>
             </form>
           </Form>

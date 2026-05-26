@@ -8,7 +8,7 @@ export function QuickActions() {
 
   const actions = [
     { label: 'Add Contact', icon: UserPlus, route: ROUTES.CONTACTS },
-    { label: 'Create Prospect', icon: TrendingUp, route: ROUTES.OPPORTUNITIES },
+    { label: 'Create Deal', icon: TrendingUp, route: ROUTES.OPPORTUNITIES },
     { label: 'Add Task', icon: CheckSquare, route: ROUTES.TASK_NEW },
   ]
 

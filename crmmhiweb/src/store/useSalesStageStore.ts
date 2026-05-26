@@ -8,7 +8,7 @@ interface SalesStageState {
   isLoading: boolean
   error: string | null
 
-  fetchStages: () => Promise<void>
+  fetchStages: (search?: string) => Promise<void>
   createStage: (data: CreateSalesStageRequest) => Promise<void>
   updateStage: (id: number, data: UpdateSalesStageRequest) => Promise<void>
   reorderStages: (stageIds: number[]) => Promise<void>
@@ -21,10 +21,10 @@ export const useSalesStageStore = create<SalesStageState>()((set) => ({
   isLoading: false,
   error: null,
 
-  fetchStages: async () => {
+  fetchStages: async (search?: string) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await salesStageService.getAll()
+      const res = await salesStageService.getAll(search)
       set({ stages: res.data, isLoading: false })
     } catch (error) {
       set({ error: getErrorMessage(error), isLoading: false })

@@ -1,10 +1,11 @@
 import { useEffect, useState, useCallback } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useFieldArray } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
-import { Search, X, User } from 'lucide-react'
+import { Search, X, User, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { LoadingButton } from '@/components/shared/LoadingButton'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -19,15 +20,21 @@ import { opportunitiesService } from '@/services/opportunitiesService'
 import { peopleService } from '@/services/peopleService'
 import { getErrorMessage } from '@/services/api'
 import { useSalesStageStore } from '@/store/useSalesStageStore'
+import { useOrganizationStore } from '@/store/useOrganizationStore'
 import type { PersonResponse } from '@/types/person.types'
+
+const itemSchema = z.object({
+  itemName: z.string().min(1, 'Item name is required'),
+  quantity: z.coerce.number().min(0, 'Must be 0 or more'),
+  price: z.coerce.number().min(0, 'Must be 0 or more'),
+})
 
 const schema = z.object({
   name: z.string().min(1, 'Name is required'),
   description: z.string().optional(),
-  item: z.string().min(1, 'Item is required'),
+  items: z.array(itemSchema).min(1, 'At least one item is required'),
   amount: z.coerce.number().min(0, 'Amount must be positive'),
   salesStageId: z.string().optional(),
-  expectedCloseDateUtc: z.string().optional(),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -43,6 +50,9 @@ interface NewOpportunityModalProps {
 export function NewOpportunityModal({ open, onOpenChange, onSuccess, initialPersonId, initialPersonName }: NewOpportunityModalProps) {
   const [isLoading, setIsLoading] = useState(false)
   const { stages, fetchStages } = useSalesStageStore()
+  const organization = useOrganizationStore((s) => s.organization)
+  const fetchOrg = useOrganizationStore((s) => s.fetchCurrent)
+  const isRealty = organization?.businessType === 'Realty'
 
   // Contact selector state
   const [selectedPerson, setSelectedPerson] = useState<{ id: string; name: string } | null>(null)
@@ -51,6 +61,7 @@ export function NewOpportunityModal({ open, onOpenChange, onSuccess, initialPers
   const [contactPickerOpen, setContactPickerOpen] = useState(false)
 
   useEffect(() => { void fetchStages() }, [fetchStages])
+  useEffect(() => { if (!organization) void fetchOrg() }, [organization, fetchOrg])
 
   useEffect(() => {
     if (open && initialPersonId && initialPersonName) {
@@ -77,10 +88,12 @@ export function NewOpportunityModal({ open, onOpenChange, onSuccess, initialPers
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(schema) as any,
     defaultValues: {
-      name: '', description: '', item: '', amount: 0,
-      salesStageId: '', expectedCloseDateUtc: '',
+      name: '', description: '', amount: 0, salesStageId: '',
+      items: [{ itemName: '', quantity: 1, price: 0 }],
     },
   })
+
+  const { fields, append, remove } = useFieldArray({ control: form.control, name: 'items' })
 
   const handleOpenChange = (open: boolean) => {
     if (!open) {
@@ -88,26 +101,34 @@ export function NewOpportunityModal({ open, onOpenChange, onSuccess, initialPers
       setSelectedPerson(null)
       setContactSearch('')
       setContactPickerOpen(false)
+      setContactError('')
     }
     onOpenChange(open)
   }
 
+  const [contactError, setContactError] = useState('')
+
   const onSubmit = async (values: FormValues) => {
+    if (!selectedPerson) {
+      setContactError('Contact is required')
+      return
+    }
+    // Realty hard-cap: only the first item is sent.
+    const items = isRealty ? values.items.slice(0, 1) : values.items
     setIsLoading(true)
     try {
       const payload = {
         name: values.name,
         description: values.description || undefined,
-        item: values.item,
+        // Mirror first item into legacy `item` for back-compat with old clients reading the response.
+        item: items[0]?.itemName ?? '',
+        items,
         amount: values.amount,
         salesStageId: values.salesStageId ? Number(values.salesStageId) : null,
-        expectedCloseDateUtc: values.expectedCloseDateUtc
-          ? new Date(values.expectedCloseDateUtc).toISOString()
-          : undefined,
-        personId: selectedPerson?.id,
+        personId: selectedPerson.id,
       }
       await opportunitiesService.create(payload)
-      toast.success('Opportunity created')
+      toast.success('Deal created')
       handleOpenChange(false)
       onSuccess?.()
     } catch (error) {
@@ -121,32 +142,15 @@ export function NewOpportunityModal({ open, onOpenChange, onSuccess, initialPers
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         className="sm:max-w-lg max-h-[90vh] overflow-y-auto"
-        style={{
-          ['--background' as string]: '0 0% 100%',
-          ['--foreground' as string]: '142 50% 8%',
-          ['--card' as string]: '0 0% 100%',
-          ['--card-foreground' as string]: '142 50% 8%',
-          ['--popover' as string]: '0 0% 100%',
-          ['--popover-foreground' as string]: '142 50% 8%',
-          ['--muted-foreground' as string]: '142 20% 40%',
-          ['--muted' as string]: '142 20% 95%',
-          ['--accent' as string]: '142 30% 92%',
-          ['--accent-foreground' as string]: '142 50% 15%',
-          ['--border' as string]: '142 71% 38%',
-          ['--input' as string]: '142 71% 38%',
-          ['--ring' as string]: '142 71% 38%',
-          backgroundColor: 'hsl(0 0% 100%)',
-          color: 'hsl(142 50% 8%)',
-        }}
       >
         <DialogHeader>
-          <DialogTitle>New Opportunity</DialogTitle>
+          <DialogTitle>New Deal</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             {/* Contact Selector */}
             <div className="space-y-1.5">
-              <label className="text-sm font-medium">Contact</label>
+              <label className="text-sm font-medium">Contact *</label>
               {selectedPerson ? (
                 <div className="flex items-center gap-2 rounded-md border px-3 py-2">
                   <User className="h-4 w-4 text-muted-foreground" />
@@ -193,6 +197,7 @@ export function NewOpportunityModal({ open, onOpenChange, onSuccess, initialPers
                             className="w-full text-left px-3 py-2 text-sm hover:bg-accent flex items-center gap-2"
                             onClick={() => {
                               setSelectedPerson({ id: p.id, name: `${p.firstName} ${p.lastName}` })
+                              setContactError('')
                               setContactPickerOpen(false)
                               setContactSearch('')
                             }}
@@ -224,48 +229,88 @@ export function NewOpportunityModal({ open, onOpenChange, onSuccess, initialPers
                   )}
                 </div>
               )}
+              {contactError && <p className="text-sm font-medium text-destructive">{contactError}</p>}
             </div>
 
             <FormField control={form.control} name="name" render={({ field }) => (
-              <FormItem><FormLabel>Name *</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>Project Name *</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField control={form.control} name="description" render={({ field }) => (
               <FormItem><FormLabel>Description</FormLabel><FormControl><Textarea rows={3} {...field} /></FormControl><FormMessage /></FormItem>
             )} />
-            <div className="grid grid-cols-2 gap-4">
-              <FormField control={form.control} name="item" render={({ field }) => (
-                <FormItem><FormLabel>Item *</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-              )} />
-              <FormField control={form.control} name="amount" render={({ field }) => (
-                <FormItem><FormLabel>Amount *</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
-              )} />
+
+            {/* Items — Realty: 1 row only, no add/remove. Trading: dynamic list. */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium">{isRealty ? 'Item *' : 'Items *'}</label>
+                {!isRealty && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => append({ itemName: '', quantity: 1, price: 0 })}
+                  >
+                    <Plus className="h-3 w-3 mr-1" /> Add item
+                  </Button>
+                )}
+              </div>
+              <div className="space-y-2">
+                {fields.map((row, idx) => (
+                  <div key={row.id} className="grid grid-cols-12 gap-2 items-start">
+                    <div className="col-span-6">
+                      <FormField control={form.control} name={`items.${idx}.itemName`} render={({ field }) => (
+                        <FormItem><FormControl><Input placeholder="Item name" {...field} /></FormControl><FormMessage /></FormItem>
+                      )} />
+                    </div>
+                    <div className="col-span-2">
+                      <FormField control={form.control} name={`items.${idx}.quantity`} render={({ field }) => (
+                        <FormItem><FormControl><Input type="number" step="0.01" placeholder="Qty" {...field} /></FormControl><FormMessage /></FormItem>
+                      )} />
+                    </div>
+                    <div className="col-span-3">
+                      <FormField control={form.control} name={`items.${idx}.price`} render={({ field }) => (
+                        <FormItem><FormControl><Input type="number" step="0.01" placeholder="Price" {...field} /></FormControl><FormMessage /></FormItem>
+                      )} />
+                    </div>
+                    <div className="col-span-1 flex justify-end pt-1">
+                      {!isRealty && fields.length > 1 && (
+                        <Button type="button" variant="ghost" size="icon" className="h-8 w-8" onClick={() => remove(idx)}>
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {isRealty && (
+                <p className="text-xs text-muted-foreground">Realty deals are limited to one item.</p>
+              )}
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <FormField control={form.control} name="salesStageId" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Sales Stage</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value ?? ''}>
-                    <FormControl><SelectTrigger><SelectValue placeholder="Select stage" /></SelectTrigger></FormControl>
-                    <SelectContent>
-                      {stages.filter((s) => s.isActive).map((s) => (
-                        <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )} />
-              <FormField control={form.control} name="expectedCloseDateUtc" render={({ field }) => (
-                <FormItem><FormLabel>Expected Close Date</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem>
-              )} />
-            </div>
+
+            <FormField control={form.control} name="amount" render={({ field }) => (
+              <FormItem><FormLabel>Amount *</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
+            )} />
+            <FormField control={form.control} name="salesStageId" render={({ field }) => (
+              <FormItem>
+                <FormLabel>Sales Stage</FormLabel>
+                <Select onValueChange={field.onChange} value={field.value ?? ''}>
+                  <FormControl><SelectTrigger><SelectValue placeholder="Select stage" /></SelectTrigger></FormControl>
+                  <SelectContent>
+                    {stages.filter((s) => s.isActive).map((s) => (
+                      <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )} />
             <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
+              <Button type="button" variant="outline" onClick={() => handleOpenChange(false)} disabled={isLoading}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isLoading}>
-                {isLoading ? 'Saving...' : 'Create Opportunity'}
-              </Button>
+              <LoadingButton type="submit" loading={isLoading} loadingText="Saving...">
+                Create Deal
+              </LoadingButton>
             </div>
           </form>
         </Form>

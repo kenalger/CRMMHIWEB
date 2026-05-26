@@ -7,6 +7,7 @@ export interface UserData {
   role: string
   organizationName?: string
   avatarUrl?: string
+  isEmailVerified?: boolean
   createdAt: string
   updatedAt: string
 }

@@ -5,15 +5,23 @@ import { useAuthStore } from '@/store/useAuthStore'
 import { OrgBanner } from './components/OrgBanner'
 import { KpiCards } from './components/KpiCards'
 import { QuickActions } from './components/QuickActions'
-import { TodaysTasks } from './components/TodaysTasks'
+import { StaleDeals } from './components/StaleDeals'
+import { AdminLanding } from './components/AdminLanding'
+// Tasks temporarily hidden — restore by un-commenting the import + render below.
+// import { TodaysTasks } from './components/TodaysTasks'
+
+const ADMIN_LANDING_ROLES = new Set(['Admin', 'CoAdmin', 'Supervisor'])
 
 export function Dashboard() {
   const user = useAuthStore((s) => s.user)
   const { summary, isLoading, fetchSummary } = useDashboardStore()
 
+  const showAdminLanding = !!user?.role && ADMIN_LANDING_ROLES.has(user.role)
+
   useEffect(() => {
+    if (showAdminLanding) return
     void fetchSummary()
-  }, [fetchSummary])
+  }, [fetchSummary, showAdminLanding])
 
   return (
     <div className="space-y-6 max-w-7xl">
@@ -24,11 +32,16 @@ export function Dashboard() {
 
       <OrgBanner />
 
-      <KpiCards summary={summary} isLoading={isLoading} />
-
-      <QuickActions />
-
-      <TodaysTasks />
+      {showAdminLanding ? (
+        <AdminLanding />
+      ) : (
+        <>
+          <KpiCards summary={summary} isLoading={isLoading} />
+          <QuickActions />
+          <StaleDeals />
+          {/* <TodaysTasks /> */}
+        </>
+      )}
     </div>
   )
 }

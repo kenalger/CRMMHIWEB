@@ -16,6 +16,7 @@ interface TasksState {
   updateTask: (id: number, data: UpdateTaskRequest) => Promise<void>
   changeStatus: (id: number, status: string) => Promise<void>
   deleteTask: (id: number) => Promise<void>
+  reassignTask: (id: number, newOwnerUserId: number) => Promise<TaskResponse>
   setPage: (page: number) => void
   reset: () => void
 }
@@ -54,6 +55,14 @@ export const useTasksStore = create<TasksState>()((set) => ({
   deleteTask: async (id) => {
     await tasksService.delete(id)
     set((state) => ({ tasks: state.tasks.filter((t) => t.id !== id) }))
+  },
+
+  reassignTask: async (id, newOwnerUserId) => {
+    const res = await tasksService.reassign(id, { newOwnerUserId })
+    set((state) => ({
+      tasks: state.tasks.map((t) => (t.id === id ? res.data : t)),
+    }))
+    return res.data
   },
 
   setPage: (page) => set({ page }),

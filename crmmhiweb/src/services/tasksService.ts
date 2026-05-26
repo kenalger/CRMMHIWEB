@@ -3,6 +3,7 @@ import type { PagedResponse } from '@/types/common.types'
 import type {
   AdminCreateTaskRequest,
   CreateTaskRequest,
+  ReassignTaskRequest,
   TaskResponse,
   UpdateTaskRequest,
 } from '@/types/task.types'
@@ -25,11 +26,14 @@ export const tasksService = {
     api.post<TaskResponse>(`/api/taskitineraries/${id}/update`, data),
 
   changeStatus: (id: number, status: string) =>
-    api.patch<TaskResponse>(`/api/taskitineraries/${id}/status`, { status }),
+    api.post<TaskResponse>(`/api/taskitineraries/${id}/status`, { status }),
 
   delete: (id: number) =>
     api.post(`/api/taskitineraries/${id}/delete`),
 
   adminCreate: (data: AdminCreateTaskRequest) =>
-    api.post<TaskResponse>('/api/admin/taskitineraries', data),
+    api.post<TaskResponse>('/api/admin/tasks', data),
+
+  reassign: (id: number, data: ReassignTaskRequest) =>
+    api.post<TaskResponse>(`/api/taskitineraries/${id}/reassign`, data),
 }

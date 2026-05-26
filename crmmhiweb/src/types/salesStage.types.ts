@@ -2,6 +2,7 @@ export interface SalesStageResponse {
   id: number
   organizationId: number
   name: string
+  description?: string | null
   displayOrder: number
   isActive: boolean
   createdAtUtc: string
@@ -10,10 +11,12 @@ export interface SalesStageResponse {
 
 export interface CreateSalesStageRequest {
   name: string
+  description?: string | null
 }
 
 export interface UpdateSalesStageRequest {
   name: string
+  description?: string | null
   displayOrder: number
   isActive: boolean
 }

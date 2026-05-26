@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { LoadingButton } from '@/components/shared/LoadingButton'
 import { Input } from '@/components/ui/input'
 import {
   Dialog,
@@ -24,12 +25,11 @@ import { getErrorMessage } from '@/services/api'
 import { useSourceStore } from '@/store/useSourceStore'
 
 const schema = z.object({
-  firstName: z.string().min(1, 'First name is required'),
-  lastName: z.string().min(1, 'Last name is required'),
+  firstName: z.string().optional(),
+  lastName: z.string().optional(),
   email: z.string().email('Invalid email').optional().or(z.literal('')).or(z.literal('N/A')),
   phone: z.string().optional(),
   companyName: z.string().optional(),
-  status: z.string().optional(),
   sourceId: z.string().optional(),
 })
 
@@ -51,7 +51,7 @@ export function NewContactModal({ open, onOpenChange, onSuccess }: NewContactMod
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { firstName: '', lastName: '', email: '', phone: '', companyName: '', status: 'Qualified', sourceId: '' },
+    defaultValues: { firstName: '', lastName: '', email: '', phone: '', companyName: '', sourceId: '' },
   })
 
   const handleOpenChange = (open: boolean) => {
@@ -63,12 +63,12 @@ export function NewContactModal({ open, onOpenChange, onSuccess }: NewContactMod
     setIsLoading(true)
     try {
       const payload = {
-        firstName: values.firstName,
-        lastName: values.lastName,
+        firstName: values.firstName || '',
+        lastName: values.lastName || '',
         email: values.email || undefined,
         phone: values.phone || undefined,
         companyName: values.companyName || undefined,
-        status: values.status,
+        status: 'Qualified',
         sourceId: values.sourceId ? Number(values.sourceId) : undefined,
       }
       await peopleService.create(payload)
@@ -87,23 +87,6 @@ export function NewContactModal({ open, onOpenChange, onSuccess }: NewContactMod
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         className="sm:max-w-lg"
-        style={{
-          ['--background' as string]: '0 0% 100%',
-          ['--foreground' as string]: '142 50% 8%',
-          ['--card' as string]: '0 0% 100%',
-          ['--card-foreground' as string]: '142 50% 8%',
-          ['--popover' as string]: '0 0% 100%',
-          ['--popover-foreground' as string]: '142 50% 8%',
-          ['--muted-foreground' as string]: '142 20% 40%',
-          ['--muted' as string]: '142 20% 95%',
-          ['--accent' as string]: '142 30% 92%',
-          ['--accent-foreground' as string]: '142 50% 15%',
-          ['--border' as string]: '142 71% 38%',
-          ['--input' as string]: '142 71% 38%',
-          ['--ring' as string]: '142 71% 38%',
-          backgroundColor: 'hsl(0 0% 100%)',
-          color: 'hsl(142 50% 8%)',
-        }}
       >
         <DialogHeader>
           <DialogTitle>New Contact</DialogTitle>
@@ -113,14 +96,14 @@ export function NewContactModal({ open, onOpenChange, onSuccess }: NewContactMod
             <div className="grid grid-cols-2 gap-4">
               <FormField control={form.control} name="firstName" render={({ field }) => (
                 <FormItem>
-                  <FormLabel>First Name *</FormLabel>
+                  <FormLabel>First Name</FormLabel>
                   <FormControl><Input {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )} />
               <FormField control={form.control} name="lastName" render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Last Name *</FormLabel>
+                  <FormLabel>Last Name</FormLabel>
                   <FormControl><Input {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
@@ -155,46 +138,29 @@ export function NewContactModal({ open, onOpenChange, onSuccess }: NewContactMod
                 <FormMessage />
               </FormItem>
             )} />
-            <div className="grid grid-cols-2 gap-4">
-              <FormField control={form.control} name="status" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Status</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="Qualified">Qualified</SelectItem>
-                      <SelectItem value="Unqualified">Unqualified</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )} />
-              <FormField control={form.control} name="sourceId" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Source</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value ?? ''}>
-                    <FormControl>
-                      <SelectTrigger><SelectValue placeholder="Select source" /></SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {sources.filter((s) => s.isActive).map((s) => (
-                        <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )} />
-            </div>
+            <FormField control={form.control} name="sourceId" render={({ field }) => (
+              <FormItem>
+                <FormLabel>Source</FormLabel>
+                <Select onValueChange={field.onChange} value={field.value ?? ''}>
+                  <FormControl>
+                    <SelectTrigger><SelectValue placeholder="Select source" /></SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {sources.filter((s) => s.isActive).map((s) => (
+                      <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )} />
             <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
+              <Button type="button" variant="outline" onClick={() => handleOpenChange(false)} disabled={isLoading}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isLoading}>
-                {isLoading ? 'Saving...' : 'Create Contact'}
-              </Button>
+              <LoadingButton type="submit" loading={isLoading} loadingText="Saving...">
+                Create Contact
+              </LoadingButton>
             </div>
           </form>
         </Form>

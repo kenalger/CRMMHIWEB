@@ -64,7 +64,7 @@ export function MyDataSection({ myData, isLoading }: MyDataSectionProps) {
         <CardHeader className="pb-3">
           <CardTitle className="text-base font-semibold flex items-center gap-2">
             <TrendingUp className="h-4 w-4 text-amber-500" />
-            My Opportunities
+            My Deals
           </CardTitle>
         </CardHeader>
         <CardContent className="flex-1 pt-0">
@@ -73,7 +73,7 @@ export function MyDataSection({ myData, isLoading }: MyDataSectionProps) {
               {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-10 w-full rounded-lg" />)}
             </div>
           ) : (myData?.opportunities ?? []).length === 0 ? (
-            <p className="text-sm text-muted-foreground py-4 text-center">No opportunities assigned yet</p>
+            <p className="text-sm text-muted-foreground py-4 text-center">No deals assigned yet</p>
           ) : (
             <div className="space-y-1">
               {(myData?.opportunities ?? []).slice(0, 5).map((o) => (
@@ -94,7 +94,7 @@ export function MyDataSection({ myData, isLoading }: MyDataSectionProps) {
         <CardFooter className="pt-2 border-t border-border/50">
           <Button variant="ghost" size="sm" className="w-full text-muted-foreground hover:text-foreground" asChild>
             <Link to={ROUTES.OPPORTUNITIES}>
-              View all opportunities <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+              View all deals <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
             </Link>
           </Button>
         </CardFooter>

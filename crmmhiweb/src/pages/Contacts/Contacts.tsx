@@ -1,33 +1,44 @@
 import { useEffect, useCallback, useState } from 'react'
-import { Plus, Users, User } from 'lucide-react'
+import { Plus, Users, User, UserX } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { DataTable } from '@/components/shared/DataTable'
 import { SearchBar } from '@/components/shared/SearchBar'
 import { usePeopleStore } from '@/store/usePeopleStore'
+import { useAuthStore } from '@/store/useAuthStore'
 import { peopleService } from '@/services/peopleService'
 import { getErrorMessage } from '@/services/api'
 import { getContactColumns } from './components/ContactColumns'
 import { NewContactModal } from './components/NewContactModal'
 import { EditContactModal } from './components/EditContactModal'
 import { ContactDetailModal } from './components/ContactDetailModal'
+import { ReassignContactModal } from './components/ReassignContactModal'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
+import type { PersonResponse } from '@/types/person.types'
 
-type ViewMode = 'all' | 'mine'
+type ViewMode = 'all' | 'mine' | 'unowned'
 
 export function Contacts() {
-  const { people, total, page, totalPages, isLoading, fetchPeople, fetchMyContacts } = usePeopleStore()
+  const { people, total, page, pageSize, totalPages, isLoading, fetchPeople, fetchMyContacts, reassign } = usePeopleStore()
+  const currentUserId = useAuthStore((s) => s.user?.id ?? null)
   const [viewMode, setViewMode] = useState<ViewMode>('all')
   const [search, setSearch] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
   const [editId, setEditId] = useState<string | null>(null)
   const [viewId, setViewId] = useState<string | null>(null)
+  const [reassignTarget, setReassignTarget] = useState<PersonResponse | null>(null)
   const [confirmStatus, setConfirmStatus] = useState<{ id: string; status: string } | null>(null)
 
+  // The Unowned tab is the All-contacts query restricted to OwnerUserId IS NULL.
+  // The My-contacts query already includes unowned rows so claimable contacts
+  // surface naturally for regular sellers.
   const fetchCurrent = useCallback(
-    (p?: number, s?: string) =>
-      viewMode === 'mine' ? fetchMyContacts(p, s) : fetchPeople(p, s),
+    (p?: number, s?: string, size?: number) => {
+      if (viewMode === 'mine') return fetchMyContacts(p, s, undefined, undefined, size, false)
+      if (viewMode === 'unowned') return fetchPeople(p, s, undefined, undefined, size, true)
+      return fetchPeople(p, s, undefined, undefined, size, false)
+    },
     [viewMode, fetchPeople, fetchMyContacts],
   )
 
@@ -41,6 +52,10 @@ export function Contacts() {
 
   const handlePageChange = (newPage: number) => {
     void fetchCurrent(newPage, search)
+  }
+
+  const handlePageSizeChange = (newSize: number) => {
+    void fetchCurrent(1, search, newSize)
   }
 
   const handleChangeStatus = (id: string, status: string) => {
@@ -60,10 +75,26 @@ export function Contacts() {
     }
   }
 
+  const handleClaim = async (person: PersonResponse) => {
+    if (currentUserId == null) {
+      toast.error('You need to be signed in to claim contacts.')
+      return
+    }
+    try {
+      await reassign(person.id, currentUserId)
+      toast.success('Contact claimed')
+      void fetchCurrent(page, search)
+    } catch (error) {
+      toast.error(getErrorMessage(error))
+    }
+  }
+
   const columns = getContactColumns({
     onChangeStatus: handleChangeStatus,
     onEdit: (id) => setEditId(id),
     onView: (id) => setViewId(id),
+    onReassign: (person) => setReassignTarget(person),
+    onClaim: handleClaim,
   })
 
   return (
@@ -79,13 +110,13 @@ export function Contacts() {
         }
       />
       <div className="flex items-center gap-2">
-        <div className="inline-flex rounded-lg border border-gray-200 p-1 bg-gray-50">
+        <div className="inline-flex rounded-lg border border-border p-1 bg-muted">
           <button
             onClick={() => setViewMode('all')}
             className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
               viewMode === 'all'
-                ? 'bg-white text-gray-900 shadow-sm'
-                : 'text-gray-500 hover:text-gray-700'
+                ? 'bg-card text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             <Users className="h-4 w-4" />
@@ -95,16 +126,27 @@ export function Contacts() {
             onClick={() => setViewMode('mine')}
             className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
               viewMode === 'mine'
-                ? 'bg-white text-gray-900 shadow-sm'
-                : 'text-gray-500 hover:text-gray-700'
+                ? 'bg-card text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             <User className="h-4 w-4" />
             My Contacts
           </button>
+          <button
+            onClick={() => setViewMode('unowned')}
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+              viewMode === 'unowned'
+                ? 'bg-card text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            <UserX className="h-4 w-4" />
+            Unowned
+          </button>
         </div>
       </div>
-      <SearchBar placeholder="Search contacts..." onSearch={handleSearch} />
+      <SearchBar placeholder="Search by name, company, email, or phone..." onSearch={handleSearch} />
       <DataTable
         columns={columns}
         data={people}
@@ -112,7 +154,9 @@ export function Contacts() {
         page={page}
         totalPages={totalPages}
         total={total}
+        pageSize={pageSize}
         onPageChange={handlePageChange}
+        onPageSizeChange={handlePageSizeChange}
       />
       <NewContactModal
         open={modalOpen}
@@ -129,6 +173,18 @@ export function Contacts() {
         open={!!viewId}
         onOpenChange={(open) => { if (!open) setViewId(null) }}
         contactId={viewId ?? ''}
+        onSuccess={() => void fetchCurrent(page, search)}
+      />
+      <ReassignContactModal
+        open={reassignTarget !== null}
+        onOpenChange={(open) => { if (!open) setReassignTarget(null) }}
+        contactId={reassignTarget?.id ?? ''}
+        contactName={
+          reassignTarget
+            ? `${reassignTarget.firstName} ${reassignTarget.lastName}`.trim()
+            : ''
+        }
+        currentOwnerUserId={reassignTarget?.ownerUserId ?? null}
         onSuccess={() => void fetchCurrent(page, search)}
       />
       <ConfirmDialog

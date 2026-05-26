@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useAuthStore } from '@/store/useAuthStore'
 import { ROUTES } from '@/router/routes'
 import { organizationService } from '@/services/organizationService'
@@ -15,6 +16,7 @@ import { getErrorMessage } from '@/services/api'
 
 const schema = z.object({
   name: z.string().min(2, 'Organization name must be at least 2 characters'),
+  businessType: z.enum(['Realty', 'Trading']),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -25,19 +27,17 @@ export function CreateOrg() {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '' },
+    defaultValues: { name: '', businessType: 'Trading' },
   })
 
   const onSubmit = async (values: FormValues) => {
     setIsSubmitting(true)
     try {
-      const res = await organizationService.create({ name: values.name })
-      // Backend returns a fresh JWT with the real OrganizationId — save both token and user
-      useAuthStore.setState({
-        token: res.data.token,
-        user: res.data.user,
-        isAuthenticated: true,
-      })
+      const res = await organizationService.create({ name: values.name, businessType: values.businessType })
+      // Backend returns a fresh JWT with the real OrganizationId — update auth and refresh orgs
+      const { replaceToken } = useAuthStore.getState()
+      replaceToken(res.data.token, res.data.user)
+      useAuthStore.setState({ isAuthenticated: true })
       toast.success('Organization created!')
       navigate(ROUTES.DASHBOARD, { replace: true })
     } catch (error) {
@@ -65,6 +65,27 @@ export function CreateOrg() {
                   <FormControl>
                     <Input placeholder="Acme Corp" {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="businessType"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Business Type</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select business type" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="Trading">Trading — multiple items per opportunity</SelectItem>
+                      <SelectItem value="Realty">Realty — single item per opportunity</SelectItem>
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

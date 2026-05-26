@@ -6,6 +6,7 @@ export interface PagedResponse<T> {
   totalPages: number
   hasNext: boolean
   hasPrevious: boolean
+  totalAmount: number
 }
 
 export interface ApiError {

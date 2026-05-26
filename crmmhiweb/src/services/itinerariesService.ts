@@ -24,7 +24,7 @@ export const itinerariesService = {
     api.post<ItineraryResponse>(`/api/itineraries/${id}/update`, data),
 
   changeStatus: (id: string, status: string) =>
-    api.patch<ItineraryResponse>(`/api/itineraries/${id}/status`, { status }),
+    api.post<ItineraryResponse>(`/api/itineraries/${id}/status`, { status }),
 
   delete: (id: string) =>
     api.post(`/api/itineraries/${id}/delete`),

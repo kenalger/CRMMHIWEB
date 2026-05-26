@@ -1,5 +1,6 @@
 import { api } from './api'
 import type { AuthResponse } from '@/types/auth.types'
+
 import type {
   CreateOrganizationRequest,
   JoinOrganizationRequest,
@@ -7,9 +8,13 @@ import type {
   OnboardingStatusResponse,
   OrganizationResponse,
   UpdateMemberRoleRequest,
+  UserOrganization,
 } from '@/types/organization.types'
 
 export const organizationService = {
+  getMine: () =>
+    api.get<UserOrganization[]>('/api/organizations/mine'),
+
   getOnboardingStatus: () =>
     api.get<OnboardingStatusResponse>('/api/organizations/onboarding'),
 
@@ -26,8 +31,14 @@ export const organizationService = {
     api.get<MemberResponse[]>('/api/organizations/members'),
 
   removeMember: (memberId: number) =>
-    api.delete(`/api/organizations/members/${memberId}`),
+    api.post(`/api/organizations/members/${memberId}/remove`),
 
   updateMemberRole: (data: UpdateMemberRoleRequest) =>
-    api.put(`/api/organizations/members/role`, data),
+    api.post(`/api/organizations/members/role`, data),
+
+  selectOrganization: (organizationId: number) =>
+    api.post<AuthResponse>(`/api/auth/select-organization`, { organizationId }),
+
+  leave: (password: string) =>
+    api.post<{ message: string }>('/api/organizations/leave', { password }),
 }

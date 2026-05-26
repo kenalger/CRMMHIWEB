@@ -1,14 +1,16 @@
 import { useState, useRef, useEffect } from 'react'
-import { Send, Bot, User, Sparkles } from 'lucide-react'
+import { Send, Bot, User, Sparkles, MessageSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Separator } from '@/components/ui/separator'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { MarkdownRenderer } from '@/components/shared/MarkdownRenderer'
 import { useClaudeInsightsStore } from '@/store/useClaudeInsightsStore'
 import { cn } from '@/lib/utils'
 
 const SUGGESTED_PROMPTS = [
-  'Summarize my top prospects',
+  'Summarize my top deals',
   'What deals are at risk?',
   'Help me write a follow-up strategy',
   'What should I focus on this week?',
@@ -44,87 +46,112 @@ export function ChatbotTab() {
   }
 
   return (
-    <div className="flex flex-col h-[500px]">
-      <ScrollArea className="flex-1 pr-4" ref={scrollRef}>
-        {chatMessages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full py-12 text-center">
-            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-              <Sparkles className="h-6 w-6 text-primary" />
-            </div>
-            <h3 className="font-semibold text-lg mb-1">Sales Chatbot</h3>
-            <p className="text-sm text-muted-foreground mb-6 max-w-sm">
-              Ask me anything about your prospects, deals, or sales strategy.
-            </p>
-            <div className="flex flex-wrap gap-2 justify-center max-w-md">
-              {SUGGESTED_PROMPTS.map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  onClick={() => handleSuggestion(prompt)}
-                  className="text-xs border rounded-full px-3 py-1.5 hover:bg-accent transition-colors text-muted-foreground"
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
+    <Card className="flex flex-col">
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+            <MessageSquare className="h-4.5 w-4.5 text-primary" />
           </div>
-        ) : (
-          <div className="space-y-4 py-4">
-            {chatMessages.map((msg, i) => (
-              <div
-                key={i}
-                className={cn('flex gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}
-              >
-                {msg.role === 'assistant' && (
-                  <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+          <div>
+            <CardTitle className="text-base">Sales Chatbot</CardTitle>
+            <CardDescription>Ask anything about your deals, pipeline, or sales strategy.</CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+      <Separator />
+      <CardContent className="pt-0 flex flex-col h-[480px]">
+        <ScrollArea className="flex-1 pr-4" ref={scrollRef}>
+          {chatMessages.length === 0 ? (
+            <div className="flex flex-col items-center justify-center h-full py-16 text-center">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/10 to-primary/20 flex items-center justify-center mb-5 ring-1 ring-primary/10">
+                <Sparkles className="h-7 w-7 text-primary" />
+              </div>
+              <h3 className="font-semibold text-base mb-1.5">How can I help?</h3>
+              <p className="text-sm text-muted-foreground mb-8 max-w-xs">
+                I can analyze your pipeline, suggest strategies, and answer questions about your deals.
+              </p>
+              <div className="grid grid-cols-2 gap-2 max-w-sm w-full">
+                {SUGGESTED_PROMPTS.map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    onClick={() => handleSuggestion(prompt)}
+                    className="text-xs border rounded-lg px-3 py-2.5 hover:bg-accent hover:border-primary/20 transition-colors text-muted-foreground text-left"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4 py-5">
+              {chatMessages.map((msg, i) => (
+                <div
+                  key={i}
+                  className={cn('flex gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}
+                >
+                  {msg.role === 'assistant' && (
+                    <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5 ring-1 ring-primary/10">
+                      <Bot className="h-4 w-4 text-primary" />
+                    </div>
+                  )}
+                  <div className={cn(
+                    'max-w-[80%] rounded-xl px-4 py-3',
+                    msg.role === 'user'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted/50 border',
+                  )}>
+                    {msg.role === 'assistant' ? (
+                      <MarkdownRenderer content={msg.content} />
+                    ) : (
+                      <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
+                    )}
+                  </div>
+                  {msg.role === 'user' && (
+                    <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <User className="h-4 w-4" />
+                    </div>
+                  )}
+                </div>
+              ))}
+              {isChatLoading && (
+                <div className="flex gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0 ring-1 ring-primary/10">
                     <Bot className="h-4 w-4 text-primary" />
                   </div>
-                )}
-                <Card className={cn(
-                  'max-w-[80%]',
-                  msg.role === 'user' ? 'bg-primary text-primary-foreground' : '',
-                )}>
-                  <CardContent className="p-3">
-                    <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
-                  </CardContent>
-                </Card>
-                {msg.role === 'user' && (
-                  <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <User className="h-4 w-4" />
+                  <div className="rounded-xl px-4 py-3 bg-muted/50 border">
+                    <div className="flex items-center gap-1.5">
+                      <div className="h-1.5 w-1.5 rounded-full bg-primary/60 animate-bounce [animation-delay:0ms]" />
+                      <div className="h-1.5 w-1.5 rounded-full bg-primary/60 animate-bounce [animation-delay:150ms]" />
+                      <div className="h-1.5 w-1.5 rounded-full bg-primary/60 animate-bounce [animation-delay:300ms]" />
+                    </div>
                   </div>
-                )}
-              </div>
-            ))}
-            {isChatLoading && (
-              <div className="flex gap-3">
-                <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                  <Bot className="h-4 w-4 text-primary" />
                 </div>
-                <Card>
-                  <CardContent className="p-3">
-                    <p className="text-sm text-muted-foreground animate-pulse">Claude is thinking...</p>
-                  </CardContent>
-                </Card>
-              </div>
-            )}
+              )}
+            </div>
+          )}
+        </ScrollArea>
+
+        {error && (
+          <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 mb-2">
+            <p className="text-xs text-destructive">{error}</p>
           </div>
         )}
-      </ScrollArea>
 
-      {error && <p className="text-xs text-destructive px-1 py-1">{error}</p>}
-
-      <div className="flex gap-2 pt-3 border-t">
-        <Input
-          placeholder="Ask about your prospects, deals, or strategy..."
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          disabled={isChatLoading}
-        />
-        <Button onClick={handleSend} disabled={!input.trim() || isChatLoading} size="icon">
-          <Send className="h-4 w-4" />
-        </Button>
-      </div>
-    </div>
+        <div className="flex gap-2 pt-4 border-t mt-auto">
+          <Input
+            placeholder="Ask about your deals, pipeline, or strategy..."
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            disabled={isChatLoading}
+            className="h-10"
+          />
+          <Button onClick={handleSend} disabled={!input.trim() || isChatLoading} size="icon" className="h-10 w-10 flex-shrink-0">
+            <Send className="h-4 w-4" />
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   )
 }

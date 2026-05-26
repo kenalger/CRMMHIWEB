@@ -34,3 +34,7 @@ export interface AdminCreateTaskRequest {
   priority: string
   completeAt: string
 }
+
+export interface ReassignTaskRequest {
+  newOwnerUserId: number
+}

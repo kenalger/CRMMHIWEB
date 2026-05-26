@@ -24,7 +24,7 @@ export function Members() {
 
   useEffect(() => { void fetchMembers() }, [fetchMembers])
 
-  const handleRoleChange = async (member: MemberResponse, role: 'CoAdmin' | 'Member') => {
+  const handleRoleChange = async (member: MemberResponse, role: 'CoAdmin' | 'Member' | 'Supervisor') => {
     try {
       await updateMemberRole(member.id, role)
       toast.success('Role updated')
@@ -75,13 +75,14 @@ export function Members() {
                   {isAdmin && member.role !== 'Admin' ? (
                     <Select
                       value={member.role}
-                      onValueChange={(role) => handleRoleChange(member, role as 'CoAdmin' | 'Member')}
+                      onValueChange={(role) => handleRoleChange(member, role as 'CoAdmin' | 'Member' | 'Supervisor')}
                     >
-                      <SelectTrigger className="w-28 h-8 text-xs">
+                      <SelectTrigger className="w-32 h-8 text-xs">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="CoAdmin">CoAdmin</SelectItem>
+                        <SelectItem value="Supervisor">Supervisor</SelectItem>
                         <SelectItem value="Member">Member</SelectItem>
                       </SelectContent>
                     </Select>

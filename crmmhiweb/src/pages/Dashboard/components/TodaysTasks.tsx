@@ -9,9 +9,9 @@ import { TaskDetailModal } from '@/pages/Tasks/components/TaskDetailModal'
 import type { TaskResponse } from '@/types/task.types'
 
 const priorityClass: Record<string, string> = {
-  High: 'bg-red-100 text-red-700 border-red-200',
-  Medium: 'bg-amber-100 text-amber-700 border-amber-200',
-  Low: 'bg-slate-100 text-slate-600 border-slate-200',
+  High: 'bg-red-100 text-red-700 border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-400/30',
+  Medium: 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-400/30',
+  Low: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-500/15 dark:text-slate-300 dark:border-slate-400/30',
 }
 
 export function TodaysTasks() {

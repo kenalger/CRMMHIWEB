@@ -3,8 +3,10 @@ import { SidebarProvider } from '@/components/ui/sidebar'
 import { AppSidebar } from './AppSidebar'
 import { AppHeader } from './AppHeader'
 import { Toaster } from '@/components/ui/sonner'
+import { useFcmNotifications } from '@/hooks/useFcmNotifications'
 
 export function AppLayout() {
+  useFcmNotifications()
   return (
     <SidebarProvider>
       <AppSidebar />

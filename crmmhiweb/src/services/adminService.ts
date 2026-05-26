@@ -35,7 +35,7 @@ export const adminService = {
     api.post<TaskResponse>('/api/admin/tasks', data),
 
   reassignProspect: (id: string, data: ReassignOpportunityRequest) =>
-    api.patch<OpportunityResponse>(`/api/admin/prospects/${id}/reassign`, data),
+    api.post<OpportunityResponse>(`/api/admin/prospects/${id}/reassign`, data),
 
   getReassignmentHistory: (id: string) =>
     api.get<ReassignmentHistoryResponse[]>(`/api/admin/prospects/${id}/reassignment-history`),

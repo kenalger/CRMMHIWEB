@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { LoadingButton } from '@/components/shared/LoadingButton'
 import { Input } from '@/components/ui/input'
 import {
   Dialog,
@@ -109,23 +110,6 @@ export function EditContactModal({ open, onOpenChange, contactId, onSuccess }: E
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         className="sm:max-w-lg"
-        style={{
-          ['--background' as string]: '0 0% 100%',
-          ['--foreground' as string]: '142 50% 8%',
-          ['--card' as string]: '0 0% 100%',
-          ['--card-foreground' as string]: '142 50% 8%',
-          ['--popover' as string]: '0 0% 100%',
-          ['--popover-foreground' as string]: '142 50% 8%',
-          ['--muted-foreground' as string]: '142 20% 40%',
-          ['--muted' as string]: '142 20% 95%',
-          ['--accent' as string]: '142 30% 92%',
-          ['--accent-foreground' as string]: '142 50% 15%',
-          ['--border' as string]: '142 71% 38%',
-          ['--input' as string]: '142 71% 38%',
-          ['--ring' as string]: '142 71% 38%',
-          backgroundColor: 'hsl(0 0% 100%)',
-          color: 'hsl(142 50% 8%)',
-        }}
       >
         <DialogHeader>
           <DialogTitle>Edit Contact</DialogTitle>
@@ -198,10 +182,10 @@ export function EditContactModal({ open, onOpenChange, contactId, onSuccess }: E
                 )} />
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>Cancel</Button>
-                <Button type="submit" disabled={isLoading}>
-                  {isLoading ? 'Saving...' : 'Update Contact'}
-                </Button>
+                <Button type="button" variant="outline" onClick={() => handleOpenChange(false)} disabled={isLoading}>Cancel</Button>
+                <LoadingButton type="submit" loading={isLoading} loadingText="Saving...">
+                  Update Contact
+                </LoadingButton>
               </div>
             </form>
           </Form>

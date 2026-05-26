@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { getPaylaloAccessToken, paylaloAuth } from './paylaloAuth'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL as string
 
@@ -11,29 +12,37 @@ export const api = axios.create({
   timeout: 30000,
 })
 
-// Inject token on every request
+// Token resolution priority on each request:
+//   1. Paylalo session token (when the user signed in via "Continue with Paylalo")
+//   2. Stored CRM token (when the user signed in via the legacy /api/auth/login)
+// The .NET API accepts both — see Program.cs dual-issuer config.
+function getStoredCrmToken(): string | null {
+  const raw = localStorage.getItem('auth-storage')
+  if (!raw) return null
+  try {
+    const parsed = JSON.parse(raw) as { state?: { token?: string } }
+    return parsed?.state?.token ?? null
+  } catch {
+    return null
+  }
+}
+
 api.interceptors.request.use((config) => {
-  // Lazily import to avoid circular deps — store reads from localStorage directly
-  const stored = localStorage.getItem('auth-storage')
-  if (stored) {
-    try {
-      const parsed = JSON.parse(stored) as { state?: { token?: string } }
-      const token = parsed?.state?.token
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`
-      }
-    } catch {
-      // ignore parse errors
-    }
+  const token = getPaylaloAccessToken() ?? getStoredCrmToken()
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
   }
   return config
 })
 
-// Handle 401 — clear auth and redirect to login
+// Handle 401 — clear BOTH session sources and bounce to login. We don't know
+// which one was active at request time (it may have been a Paylalo session
+// that supabase-js failed to refresh), so wipe both for safety.
 api.interceptors.response.use(
   (response) => response,
-  (error: unknown) => {
+  async (error: unknown) => {
     if (axios.isAxiosError(error) && error.response?.status === 401) {
+      await paylaloAuth.auth.signOut().catch(() => {})
       localStorage.removeItem('auth-storage')
       window.location.href = '/login'
     }
@@ -43,8 +52,19 @@ api.interceptors.response.use(
 
 export function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
-    const data = error.response?.data as { message?: string } | undefined
-    return data?.message ?? error.message ?? 'An error occurred'
+    const data = error.response?.data as {
+      message?: string
+      title?: string
+      errors?: Record<string, string[]>
+    } | undefined
+    if (data?.message) return data.message
+    // Handle ASP.NET model validation errors
+    if (data?.errors) {
+      const firstError = Object.values(data.errors).flat()[0]
+      if (firstError) return firstError
+    }
+    if (data?.title) return data.title
+    return error.message ?? 'An error occurred'
   }
   if (error instanceof Error) return error.message
   return 'An error occurred'

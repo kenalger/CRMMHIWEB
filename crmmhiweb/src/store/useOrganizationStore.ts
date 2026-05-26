@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { organizationService } from '@/services/organizationService'
 import { getErrorMessage } from '@/services/api'
-import type { MemberResponse, OrganizationResponse } from '@/types/organization.types'
+import type { BusinessType, MemberResponse, OrganizationResponse } from '@/types/organization.types'
 
 interface OrganizationState {
   organization: OrganizationResponse | null
@@ -11,10 +11,11 @@ interface OrganizationState {
 
   fetchCurrent: () => Promise<void>
   fetchMembers: () => Promise<void>
-  createOrganization: (name: string) => Promise<void>
+  createOrganization: (name: string, businessType: BusinessType) => Promise<void>
   joinOrganization: (inviteCode: string) => Promise<void>
   removeMember: (memberId: number) => Promise<void>
-  updateMemberRole: (memberId: number, role: 'CoAdmin' | 'Member') => Promise<void>
+  updateMemberRole: (memberId: number, role: 'CoAdmin' | 'Member' | 'Supervisor') => Promise<void>
+  leaveOrganization: (password: string) => Promise<void>
   reset: () => void
 }
 
@@ -44,17 +45,14 @@ export const useOrganizationStore = create<OrganizationState>()((set) => ({
     }
   },
 
-  createOrganization: async (name) => {
+  createOrganization: async (name, businessType) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await organizationService.create({ name })
-      // Backend returns AuthResponse with fresh token — update auth store
+      const res = await organizationService.create({ name, businessType })
+      // Backend returns AuthResponse with fresh token — update auth store and refresh orgs list
       const { useAuthStore } = await import('./useAuthStore')
-      useAuthStore.setState({
-        token: res.data.token,
-        user: res.data.user,
-        isAuthenticated: true,
-      })
+      useAuthStore.getState().replaceToken(res.data.token, res.data.user)
+      useAuthStore.setState({ isAuthenticated: true })
       set({ isLoading: false })
     } catch (error) {
       set({ error: getErrorMessage(error), isLoading: false })
@@ -66,13 +64,10 @@ export const useOrganizationStore = create<OrganizationState>()((set) => ({
     set({ isLoading: true, error: null })
     try {
       const res = await organizationService.join({ inviteCode })
-      // Backend returns AuthResponse with fresh token — update auth store
+      // Backend returns AuthResponse with fresh token — update auth store and refresh orgs list
       const { useAuthStore } = await import('./useAuthStore')
-      useAuthStore.setState({
-        token: res.data.token,
-        user: res.data.user,
-        isAuthenticated: true,
-      })
+      useAuthStore.getState().replaceToken(res.data.token, res.data.user)
+      useAuthStore.setState({ isAuthenticated: true })
       set({ isLoading: false })
     } catch (error) {
       set({ error: getErrorMessage(error), isLoading: false })
@@ -102,6 +97,17 @@ export const useOrganizationStore = create<OrganizationState>()((set) => ({
         members: state.members.map((m) => (m.id === memberId ? { ...m, role } : m)),
         isLoading: false,
       }))
+    } catch (error) {
+      set({ error: getErrorMessage(error), isLoading: false })
+      throw error
+    }
+  },
+
+  leaveOrganization: async (password: string) => {
+    set({ isLoading: true, error: null })
+    try {
+      await organizationService.leave(password)
+      set({ organization: null, members: [], isLoading: false })
     } catch (error) {
       set({ error: getErrorMessage(error), isLoading: false })
       throw error

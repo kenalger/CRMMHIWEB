@@ -1,33 +1,56 @@
 import type { ColumnDef } from '@tanstack/react-table'
-import { format } from 'date-fns'
 import { MoreHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { Badge } from '@/components/ui/badge'
 import type { OpportunityResponse } from '@/types/opportunity.types'
+import type { SalesStageResponse } from '@/types/salesStage.types'
 
 function formatCurrency(amount: number) {
-  return amount.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+  return amount.toLocaleString('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 })
 }
 
 interface OpportunityColumnsOptions {
   onChangeStatus: (id: string, status: string) => void
   onChangeRating: (id: string, rating: string) => void
+  onChangeStage: (id: string, salesStageId: number | null, stageName: string) => void
   onEdit: (id: string) => void
   onView: (id: string) => void
+  onClaim: (id: string) => void
+  onRelease: (id: string) => void
+  stages: SalesStageResponse[]
 }
 
-export function getOpportunityColumns({ onChangeStatus, onChangeRating, onEdit, onView }: OpportunityColumnsOptions): ColumnDef<OpportunityResponse>[] {
+export function getOpportunityColumns({ onChangeStatus, onChangeRating, onChangeStage, onEdit, onView, onClaim, onRelease, stages }: OpportunityColumnsOptions): ColumnDef<OpportunityResponse>[] {
+  const activeStages = stages.filter((s) => s.isActive)
   return [
     {
+      accessorKey: 'personName',
+      header: 'Contact Name',
+      cell: ({ row }) => (
+        <span className="text-sm">{row.original.personName ?? '—'}</span>
+      ),
+    },
+    {
+      accessorKey: 'personCompanyName',
+      header: 'Company',
+      cell: ({ row }) => (
+        <span className="text-sm">{row.original.personCompanyName ?? '—'}</span>
+      ),
+    },
+    {
       accessorKey: 'name',
-      header: 'Name',
+      header: 'Product Name',
       cell: ({ row }) => (
         <button
           onClick={() => onView(row.original.id)}
@@ -54,7 +77,16 @@ export function getOpportunityColumns({ onChangeStatus, onChangeRating, onEdit, 
     {
       accessorKey: 'status',
       header: 'Status',
-      cell: ({ row }) => <StatusBadge status={row.original.status} />,
+      cell: ({ row }) => (
+        <div className="flex items-center gap-1.5">
+          <StatusBadge status={row.original.status} />
+          {row.original.isReleased && (
+            <Badge variant="outline" className="border-amber-300 bg-amber-50 text-[10px] text-amber-900 dark:border-amber-400/40 dark:bg-amber-500/10 dark:text-amber-200">
+              Released
+            </Badge>
+          )}
+        </div>
+      ),
     },
     {
       accessorKey: 'rating',
@@ -64,20 +96,10 @@ export function getOpportunityColumns({ onChangeStatus, onChangeRating, onEdit, 
       ),
     },
     {
-      accessorKey: 'expectedCloseDateUtc',
-      header: 'Close Date',
-      cell: ({ row }) => (
-        <span className="text-sm text-muted-foreground">
-          {row.original.expectedCloseDateUtc
-            ? format(new Date(row.original.expectedCloseDateUtc), 'MMM d, yyyy')
-            : '—'}
-        </span>
-      ),
-    },
-    {
       id: 'actions',
       cell: ({ row }) => {
         const opp = row.original
+        const isClosed = opp.status === 'Won' || opp.status === 'Lost'
         return (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -87,17 +109,42 @@ export function getOpportunityColumns({ onChangeStatus, onChangeRating, onEdit, 
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => onView(opp.id)}>View</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onEdit(opp.id)}>Edit</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onChangeStatus(opp.id, 'Won')}>
+              <DropdownMenuItem onClick={() => onEdit(opp.id)} disabled={isClosed}>Edit</DropdownMenuItem>
+              {opp.isReleased ? (
+                <DropdownMenuItem onClick={() => onClaim(opp.id)}>Claim deal</DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem onClick={() => onRelease(opp.id)} disabled={isClosed}>
+                  Release to org
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuSeparator />
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger disabled={isClosed}>Change Stage</DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  <DropdownMenuItem onClick={() => onChangeStage(opp.id, null, 'None')}>
+                    None
+                  </DropdownMenuItem>
+                  {activeStages.map((s) => (
+                    <DropdownMenuItem
+                      key={s.id}
+                      onClick={() => onChangeStage(opp.id, s.id, s.name)}
+                      disabled={opp.salesStageId === s.id}
+                    >
+                      {s.name}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+              <DropdownMenuItem onClick={() => onChangeStatus(opp.id, 'Won')} disabled={isClosed}>
                 Mark Won
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onChangeStatus(opp.id, 'Lost')}>
+              <DropdownMenuItem onClick={() => onChangeStatus(opp.id, 'Lost')} disabled={isClosed}>
                 Mark Lost
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onChangeRating(opp.id, 'Cold')}>
+              <DropdownMenuItem onClick={() => onChangeRating(opp.id, 'Cold')} disabled={isClosed}>
                 Mark Cold
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onChangeRating(opp.id, 'Hot')}>
+              <DropdownMenuItem onClick={() => onChangeRating(opp.id, 'Hot')} disabled={isClosed}>
                 Mark Hot
               </DropdownMenuItem>
             </DropdownMenuContent>

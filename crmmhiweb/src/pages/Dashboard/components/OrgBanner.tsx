@@ -39,12 +39,12 @@ export function OrgBanner() {
 
   return (
     <>
-      <Card className="border-emerald-200 bg-emerald-50/50 overflow-hidden relative">
+      <Card className="border-primary/30 bg-primary/5 overflow-hidden relative">
         <CardContent className="py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-semibold text-sm text-emerald-900">{organization.name}</h3>
-              <p className="text-xs text-emerald-700 mt-0.5">
+              <h3 className="font-semibold text-sm text-foreground">{organization.name}</h3>
+              <p className="text-xs text-muted-foreground mt-0.5">
                 {organization.memberCount} {organization.memberCount === 1 ? 'member' : 'members'}
               </p>
             </div>
@@ -52,7 +52,6 @@ export function OrgBanner() {
               <Button
                 variant="outline"
                 size="sm"
-                className="border-emerald-300 text-emerald-800 hover:bg-emerald-100"
                 onClick={() => setMembersOpen(true)}
               >
                 <Users className="h-4 w-4 mr-1" />
@@ -60,7 +59,6 @@ export function OrgBanner() {
               </Button>
               <Button
                 size="sm"
-                className="bg-emerald-700 hover:bg-emerald-800 text-white"
                 onClick={() => setInviteOpen(true)}
               >
                 <Share2 className="h-4 w-4 mr-1" />
@@ -79,11 +77,11 @@ export function OrgBanner() {
             <DialogTitle>Share Invite Code</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="rounded-lg border-2 border-dashed border-emerald-300 bg-emerald-50 p-6 text-center">
-              <p className="text-xs font-medium uppercase tracking-wider text-emerald-600 mb-2">
+            <div className="rounded-lg border-2 border-dashed border-primary/40 bg-primary/5 p-6 text-center">
+              <p className="text-xs font-medium uppercase tracking-wider text-primary mb-2">
                 Your unique code
               </p>
-              <p className="text-2xl font-bold tracking-widest text-emerald-900">
+              <p className="text-2xl font-bold tracking-widest text-foreground">
                 {organization.inviteCode}
               </p>
             </div>

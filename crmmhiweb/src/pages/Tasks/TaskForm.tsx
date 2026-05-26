@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { toast } from 'sonner'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { LoadingButton } from '@/components/shared/LoadingButton'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -137,10 +138,10 @@ export function TaskForm() {
                 )} />
               )}
               <div className="flex gap-2 pt-2">
-                <Button type="submit" disabled={isLoading}>
-                  {isLoading ? 'Saving...' : isEditing ? 'Update Task' : 'Create Task'}
-                </Button>
-                <Button type="button" variant="outline" onClick={() => navigate(ROUTES.TASKS)}>Cancel</Button>
+                <LoadingButton type="submit" loading={isLoading} loadingText="Saving...">
+                  {isEditing ? 'Update Task' : 'Create Task'}
+                </LoadingButton>
+                <Button type="button" variant="outline" onClick={() => navigate(ROUTES.TASKS)} disabled={isLoading}>Cancel</Button>
               </div>
             </form>
           </Form>

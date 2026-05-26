@@ -15,9 +15,11 @@ interface ContactColumnsOptions {
   onChangeStatus: (id: string, status: string) => void
   onEdit: (id: string) => void
   onView: (id: string) => void
+  onReassign: (person: PersonResponse) => void
+  onClaim: (person: PersonResponse) => void
 }
 
-export function getContactColumns({ onChangeStatus, onEdit, onView }: ContactColumnsOptions): ColumnDef<PersonResponse>[] {
+export function getContactColumns({ onChangeStatus, onEdit, onView, onReassign, onClaim }: ContactColumnsOptions): ColumnDef<PersonResponse>[] {
   return [
     {
       accessorKey: 'firstName',
@@ -58,6 +60,18 @@ export function getContactColumns({ onChangeStatus, onEdit, onView }: ContactCol
       cell: ({ row }) => <StatusBadge status={row.original.status} />,
     },
     {
+      id: 'owner',
+      header: 'Owner',
+      cell: ({ row }) =>
+        row.original.ownerUserId == null ? (
+          <span className="inline-flex items-center rounded-md bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
+            Unowned
+          </span>
+        ) : (
+          <span className="text-muted-foreground text-sm">Assigned</span>
+        ),
+    },
+    {
       accessorKey: 'createdAtUtc',
       header: 'Created',
       cell: ({ row }) => (
@@ -80,6 +94,11 @@ export function getContactColumns({ onChangeStatus, onEdit, onView }: ContactCol
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => onView(person.id)}>View</DropdownMenuItem>
               <DropdownMenuItem onClick={() => onEdit(person.id)}>Edit</DropdownMenuItem>
+              {person.ownerUserId == null ? (
+                <DropdownMenuItem onClick={() => onClaim(person)}>Claim contact</DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem onClick={() => onReassign(person)}>Reassign…</DropdownMenuItem>
+              )}
               <DropdownMenuItem
                 onClick={() =>
                   onChangeStatus(person.id, person.status === 'Active' ? 'Inactive' : 'Active')

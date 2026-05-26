@@ -6,9 +6,12 @@ export const ROUTES = {
   RESET_PASSWORD: '/reset-password',
 
   // Onboarding
+  VERIFY_EMAIL: '/verify-email',
   ONBOARDING: '/onboarding',
   CREATE_ORG: '/create-org',
   JOIN_ORG: '/join-org',
+  SELECT_ORG: '/select-organization',
+  ADD_ORG: '/add-organization',
 
   // App
   DASHBOARD: '/dashboard',
@@ -34,11 +37,20 @@ export const ROUTES = {
   ITINERARY_EDIT: (id: string) => `/itineraries/${id}/edit`,
 
   INSIGHTS: '/insights',
+  KPI_REPORTS: '/kpi-reports',
+  KPI_REPORTS_TEAM: '/kpi-reports/team',
   MEMBERS: '/members',
   ADMIN: '/admin',
+  MAINTENANCE: '/maintenance',
+  /** @deprecated Redirects to /maintenance. Kept for backwards compatibility with bookmarks. */
   SALES_STAGES: '/sales-stages',
+  /** @deprecated Redirects to /maintenance. Kept for backwards compatibility with bookmarks. */
   SOURCES: '/sources',
+  /** @deprecated Redirects to /maintenance. Kept for backwards compatibility with bookmarks. */
+  ACTIVITY_TYPES: '/activity-types',
+  WEEKLY_REPORTS: '/weekly-reports',
   CLAUDE_INSIGHTS: '/claude-insights',
   SETTINGS: '/settings',
   CHANGE_PASSWORD: '/change-password',
+  LOCATION_HELP: '/location-help',
 } as const

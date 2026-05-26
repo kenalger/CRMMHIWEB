@@ -3,7 +3,12 @@
     "allow": [
       "Read(//c/Users/Ken/Documents/MyvanHoldingsIncAPI/MHIMOBILECRM/**)",
       "Read(//c/Users/Ken/Documents/MyvanHoldingsIncAPI/CRM-API-/CRM/**)",
-      "Read(//c/Users/Ken/Documents/MyvanHoldingsIncAPI/Sales/**)"
+      "Read(//c/Users/Ken/Documents/MyvanHoldingsIncAPI/Sales/**)",
+      "Bash(npm list:*)",
+      "Read(//c/tmp/**)",
+      "Bash(npm install:*)",
+      "Bash(node create-pptx.mjs)",
+      "Read(//tmp/node_modules/pptxgenjs/**)"
     ]
   }
 }

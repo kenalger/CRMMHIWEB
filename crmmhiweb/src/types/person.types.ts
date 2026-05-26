@@ -1,9 +1,8 @@
-import type { OpportunityResponse } from './opportunity.types'
-
 export interface PersonResponse {
   id: string
   organizationId: number
-  ownerUserId: number
+  /** Null when the contact is unowned (released to the org, claimable by anyone). */
+  ownerUserId: number | null
   status: string
   firstName: string
   lastName: string
@@ -36,16 +35,4 @@ export interface UpdatePersonRequest {
   companyName?: string
   sourceId?: number
   isActive?: boolean
-}
-
-export interface ConvertPersonRequest {
-  opportunityName: string
-  item: string
-  amount: number
-  expectedCloseDateUtc?: string
-}
-
-export interface ConvertPersonResponse {
-  person: PersonResponse
-  opportunity: OpportunityResponse
 }

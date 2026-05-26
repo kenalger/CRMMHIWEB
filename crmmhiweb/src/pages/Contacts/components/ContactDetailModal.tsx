@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { format } from 'date-fns'
-import { Edit, TrendingUp, ArrowRightLeft } from 'lucide-react'
+import { Edit, TrendingUp } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -11,26 +11,7 @@ import { peopleService } from '@/services/peopleService'
 import { getErrorMessage } from '@/services/api'
 import { EditContactModal } from './EditContactModal'
 import { NewOpportunityModal } from '../../Opportunities/components/NewOpportunityModal'
-import { ConvertContactModal } from './ConvertContactModal'
 import type { PersonResponse } from '@/types/person.types'
-
-const modalStyle = {
-  ['--background' as string]: '0 0% 100%',
-  ['--foreground' as string]: '142 50% 8%',
-  ['--card' as string]: '0 0% 100%',
-  ['--card-foreground' as string]: '142 50% 8%',
-  ['--popover' as string]: '0 0% 100%',
-  ['--popover-foreground' as string]: '142 50% 8%',
-  ['--muted-foreground' as string]: '142 20% 40%',
-  ['--muted' as string]: '142 20% 95%',
-  ['--accent' as string]: '142 30% 92%',
-  ['--accent-foreground' as string]: '142 50% 15%',
-  ['--border' as string]: '142 71% 38%',
-  ['--input' as string]: '142 71% 38%',
-  ['--ring' as string]: '142 71% 38%',
-  backgroundColor: 'hsl(0 0% 100%)',
-  color: 'hsl(142 50% 8%)',
-}
 
 interface ContactDetailModalProps {
   open: boolean
@@ -44,7 +25,6 @@ export function ContactDetailModal({ open, onOpenChange, contactId, onSuccess }:
   const [isLoading, setIsLoading] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
   const [newOppOpen, setNewOppOpen] = useState(false)
-  const [convertOpen, setConvertOpen] = useState(false)
 
   useEffect(() => {
     if (!open || !contactId) return
@@ -70,7 +50,7 @@ export function ContactDetailModal({ open, onOpenChange, contactId, onSuccess }:
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto" style={modalStyle}>
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader className="flex flex-row items-center justify-between pr-8">
             <DialogTitle>
               {person ? `${person.firstName} ${person.lastName}` : ' '}
@@ -105,10 +85,7 @@ export function ContactDetailModal({ open, onOpenChange, contactId, onSuccess }:
 
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={() => setNewOppOpen(true)}>
-                  <TrendingUp className="h-4 w-4 mr-1" /> Create Opportunity
-                </Button>
-                <Button variant="outline" size="sm" onClick={() => setConvertOpen(true)}>
-                  <ArrowRightLeft className="h-4 w-4 mr-1" /> Convert to Opportunity
+                  <TrendingUp className="h-4 w-4 mr-1" /> Create Deal
                 </Button>
               </div>
             </div>
@@ -132,16 +109,6 @@ export function ContactDetailModal({ open, onOpenChange, contactId, onSuccess }:
             onOpenChange={setNewOppOpen}
             initialPersonId={person.id}
             initialPersonName={`${person.firstName} ${person.lastName}`}
-          />
-          <ConvertContactModal
-            open={convertOpen}
-            onOpenChange={setConvertOpen}
-            contactId={person.id}
-            contactName={`${person.firstName} ${person.lastName}`}
-            onSuccess={() => {
-              onSuccess?.()
-              onOpenChange(false)
-            }}
           />
         </>
       )}

@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { toast } from 'sonner'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { LoadingButton } from '@/components/shared/LoadingButton'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -108,10 +109,10 @@ export function ItineraryForm() {
                 )} />
               )}
               <div className="flex gap-2 pt-2">
-                <Button type="submit" disabled={isLoading}>
-                  {isLoading ? 'Saving...' : isEditing ? 'Update' : 'Create'}
-                </Button>
-                <Button type="button" variant="outline" onClick={() => navigate(ROUTES.ITINERARIES)}>Cancel</Button>
+                <LoadingButton type="submit" loading={isLoading} loadingText="Saving...">
+                  {isEditing ? 'Update' : 'Create'}
+                </LoadingButton>
+                <Button type="button" variant="outline" onClick={() => navigate(ROUTES.ITINERARIES)} disabled={isLoading}>Cancel</Button>
               </div>
             </form>
           </Form>

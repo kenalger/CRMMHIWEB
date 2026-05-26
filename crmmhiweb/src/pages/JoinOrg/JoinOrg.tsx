@@ -30,13 +30,13 @@ export function JoinOrg() {
   const onSubmit = async (values: FormValues) => {
     setIsSubmitting(true)
     try {
-      const res = await organizationService.join({ inviteCode: values.inviteCode })
-      // Backend returns a fresh JWT with the real OrganizationId — save both token and user
-      useAuthStore.setState({
-        token: res.data.token,
-        user: res.data.user,
-        isAuthenticated: true,
-      })
+      // Strip spaces, dashes, and normalize to uppercase before sending
+      const cleanCode = values.inviteCode.replace(/[^a-zA-Z0-9]/g, '').toUpperCase()
+      const res = await organizationService.join({ inviteCode: cleanCode })
+      // Backend returns a fresh JWT with the real OrganizationId — update auth and refresh orgs
+      const { replaceToken } = useAuthStore.getState()
+      replaceToken(res.data.token, res.data.user)
+      useAuthStore.setState({ isAuthenticated: true })
       toast.success('Joined organization!')
       navigate(ROUTES.DASHBOARD, { replace: true })
     } catch (error) {
@@ -62,7 +62,7 @@ export function JoinOrg() {
                 <FormItem>
                   <FormLabel>Invite Code</FormLabel>
                   <FormControl>
-                    <Input placeholder="XXXX-XXXX" {...field} />
+                    <Input placeholder="Enter your invite code" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

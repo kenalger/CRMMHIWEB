@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { useAuthStore } from '@/store/useAuthStore'
 import { ROUTES } from '@/router/routes'
+import { getErrorMessage } from '@/services/api'
 
 const schema = z.object({
   firstName: z.string().min(1, 'First name is required'),
@@ -30,10 +31,20 @@ export function Register() {
 
   const onSubmit = async (values: FormValues) => {
     try {
-      await register(values.email, values.password, values.firstName, values.lastName)
+      // Trim + lowercase the email client-side so the request matches what
+      // the backend stores. Prevents duplicate accounts via stray whitespace
+      // or mixed case (e.g. "Foo@Bar.com " vs "foo@bar.com").
+      const email = values.email.trim().toLowerCase()
+      await register(email, values.password, values.firstName.trim(), values.lastName.trim())
       navigate(ROUTES.CREATE_ORG, { replace: true })
-    } catch {
-      toast.error('Registration failed. Please try again.')
+    } catch (error) {
+      const message = getErrorMessage(error)
+      // Surface duplicate-email errors inline on the email field so the user
+      // sees them next to the input, not just as a toast.
+      if (/already exists/i.test(message)) {
+        form.setError('email', { type: 'server', message: 'An account with this email already exists.' })
+      }
+      toast.error(message || 'Registration failed. Please try again.')
     }
   }
 

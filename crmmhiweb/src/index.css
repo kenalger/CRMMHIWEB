@@ -3,72 +3,217 @@
 @custom-variant dark (&:is(.dark *));
 
 @layer base {
+  /* =============================================================
+     DEFAULT THEME (Brand) — applies when no data-theme is set
+     2-tone: Teal primary #1F8EAA on neutral white
+     Yellow/orange/green palette colors remain decorative accents.
+     ============================================================= */
   :root {
     --background: 0 0% 100%;
-    --foreground: 142 50% 8%;
+    --foreground: 200 50% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 142 50% 8%;
+    --card-foreground: 200 50% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 142 50% 8%;
-    --primary: 142 71% 38%;
+    --popover-foreground: 200 50% 10%;
+    --primary: 195 69% 39%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 142 30% 94%;
-    --secondary-foreground: 142 50% 15%;
-    --muted: 142 20% 95%;
-    --muted-foreground: 142 20% 40%;
-    --accent: 142 30% 92%;
-    --accent-foreground: 142 50% 15%;
+    --secondary: 195 30% 94%;
+    --secondary-foreground: 195 60% 18%;
+    --muted: 195 20% 95%;
+    --muted-foreground: 200 15% 40%;
+    --accent: 195 30% 92%;
+    --accent-foreground: 195 60% 18%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
-    --border: 142 71% 38%;
-    --input: 142 71% 38%;
-    --ring: 142 71% 38%;
+    --border: 195 69% 39%;
+    --input: 195 69% 39%;
+    --ring: 195 69% 39%;
     --radius: 0.625rem;
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 142 50% 10%;
-    --sidebar-primary: 142 71% 38%;
+    --sidebar-foreground: 200 50% 12%;
+    --sidebar-primary: 195 69% 39%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 142 30% 94%;
-    --sidebar-accent-foreground: 142 50% 15%;
-    --sidebar-border: 142 71% 38%;
-    --sidebar-ring: 142 71% 38%;
+    --sidebar-accent: 195 30% 94%;
+    --sidebar-accent-foreground: 195 60% 18%;
+    --sidebar-border: 195 69% 39%;
+    --sidebar-ring: 195 69% 39%;
   }
 
-  .dark {
-    --background: 142 40% 6%;
-    --foreground: 0 0% 98%;
-    --card: 142 35% 9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 142 35% 9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 142 71% 45%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 142 25% 15%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 142 25% 15%;
-    --muted-foreground: 142 15% 60%;
-    --accent: 142 25% 15%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
+  /* =============================================================
+     LIGHT THEME — neutral zinc on pure white
+     2-tone: Zinc #18181B primary on #FFFFFF
+     ============================================================= */
+  [data-theme="light"] {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 4%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 4%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 4%;
+    --primary: 240 6% 10%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 6% 10%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 46%;
+    --accent: 240 5% 96%;
+    --accent-foreground: 240 6% 10%;
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
-    --border: 142 71% 38%;
-    --input: 142 71% 38%;
-    --ring: 142 71% 45%;
-    --sidebar-background: 142 40% 6%;
-    --sidebar-foreground: 142 15% 72%;
-    --sidebar-primary: 142 71% 45%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 142 25% 12%;
-    --sidebar-accent-foreground: 142 15% 92%;
-    --sidebar-border: 142 71% 38%;
-    --sidebar-ring: 142 71% 45%;
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 240 6% 10%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 240 10% 4%;
+    --sidebar-primary: 240 6% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 5% 96%;
+    --sidebar-accent-foreground: 240 6% 10%;
+    --sidebar-border: 240 6% 90%;
+    --sidebar-ring: 240 6% 10%;
+  }
+
+  /* =============================================================
+     DARK THEME — near-white on near-black
+     2-tone: #FAFAFA on #09090B — reduced-eye-strain neutral dark
+     ============================================================= */
+  [data-theme="dark"],
+  .dark {
+    --background: 240 10% 4%;
+    --foreground: 0 0% 98%;
+    --card: 240 8% 8%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 8% 8%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 240 6% 10%;
+    --secondary: 240 4% 16%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 4% 16%;
+    --muted-foreground: 240 5% 65%;
+    --accent: 240 4% 16%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 4% 20%;
+    --input: 240 4% 20%;
+    --ring: 240 5% 84%;
+    --sidebar-background: 240 10% 4%;
+    --sidebar-foreground: 240 5% 85%;
+    --sidebar-primary: 0 0% 98%;
+    --sidebar-primary-foreground: 240 6% 10%;
+    --sidebar-accent: 240 4% 14%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 240 4% 20%;
+    --sidebar-ring: 240 5% 84%;
+  }
+
+  /* =============================================================
+     MAROON THEME — Burgundy #7F1D1D on warm ivory #FEF7ED
+     Classic 2-tone: maroon + cream (Harvard/luxury palette)
+     ============================================================= */
+  [data-theme="maroon"] {
+    --background: 33 100% 96%;
+    --foreground: 0 60% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 60% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 60% 15%;
+    --primary: 0 63% 31%;
+    --primary-foreground: 33 100% 96%;
+    --secondary: 30 50% 92%;
+    --secondary-foreground: 0 60% 20%;
+    --muted: 30 40% 94%;
+    --muted-foreground: 0 25% 38%;
+    --accent: 30 50% 90%;
+    --accent-foreground: 0 60% 20%;
+    --destructive: 25 95% 53%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 63% 31%;
+    --input: 0 63% 31%;
+    --ring: 0 63% 31%;
+    --sidebar-background: 33 100% 96%;
+    --sidebar-foreground: 0 60% 18%;
+    --sidebar-primary: 0 63% 31%;
+    --sidebar-primary-foreground: 33 100% 96%;
+    --sidebar-accent: 30 50% 90%;
+    --sidebar-accent-foreground: 0 60% 20%;
+    --sidebar-border: 0 63% 31%;
+    --sidebar-ring: 0 63% 31%;
+  }
+
+  /* =============================================================
+     ORANGE THEME — Burnt orange #EA580C on warm white #FFFBEB
+     2-tone: orange + warm ivory, deep navy text for readability
+     ============================================================= */
+  [data-theme="orange"] {
+    --background: 48 100% 96%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 21 90% 48%;
+    --primary-foreground: 48 100% 98%;
+    --secondary: 40 70% 93%;
+    --secondary-foreground: 21 90% 25%;
+    --muted: 40 50% 94%;
+    --muted-foreground: 25 25% 40%;
+    --accent: 40 70% 90%;
+    --accent-foreground: 21 90% 25%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 48 100% 98%;
+    --border: 21 90% 48%;
+    --input: 21 90% 48%;
+    --ring: 21 90% 48%;
+    --sidebar-background: 48 100% 96%;
+    --sidebar-foreground: 21 80% 20%;
+    --sidebar-primary: 21 90% 48%;
+    --sidebar-primary-foreground: 48 100% 98%;
+    --sidebar-accent: 40 70% 90%;
+    --sidebar-accent-foreground: 21 90% 25%;
+    --sidebar-border: 21 90% 48%;
+    --sidebar-ring: 21 90% 48%;
+  }
+
+  /* =============================================================
+     DARK BLUE THEME — Navy #1E3A8A on cool white #F8FAFC
+     2-tone: navy + sky-white — timeless corporate pairing
+     ============================================================= */
+  [data-theme="darkblue"] {
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 224 64% 33%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 214 32% 91%;
+    --secondary-foreground: 224 64% 20%;
+    --muted: 214 32% 94%;
+    --muted-foreground: 215 20% 40%;
+    --accent: 214 32% 90%;
+    --accent-foreground: 224 64% 20%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 224 64% 33%;
+    --input: 224 64% 33%;
+    --ring: 224 64% 33%;
+    --sidebar-background: 210 40% 98%;
+    --sidebar-foreground: 224 50% 15%;
+    --sidebar-primary: 224 64% 33%;
+    --sidebar-primary-foreground: 210 40% 98%;
+    --sidebar-accent: 214 32% 90%;
+    --sidebar-accent-foreground: 224 64% 20%;
+    --sidebar-border: 224 64% 33%;
+    --sidebar-ring: 224 64% 33%;
   }
 }
 
 @layer base {
   * {
     border-color: hsl(var(--border));
-    box-shadow: none !important;
   }
   body {
     background-color: hsl(var(--background));
@@ -77,40 +222,124 @@
   }
 }
 
+@layer base {
+  /* =============================================================
+     DEFAULT-THEME-ONLY decorative palette
+     Strict usage: background accents, decorative shapes, animations.
+     NEVER use for text, buttons, borders, icons, or core UI.
+     --palette-on toggles all decoration off in non-default themes,
+     so utility classes vanish automatically on theme switch.
+     ============================================================= */
+  :root {
+    --palette-teal: 195 69% 39%;    /* #1F8EAA */
+    --palette-yellow: 44 96% 56%;   /* #FBC324 */
+    --palette-orange: 21 92% 56%;   /* #F7782A */
+    --palette-green: 132 41% 55%;   /* #5BBB6A */
+    --palette-on: 1;
+  }
+  [data-theme="light"],
+  [data-theme="dark"],
+  [data-theme="maroon"],
+  [data-theme="orange"],
+  [data-theme="darkblue"] {
+    --palette-on: 0;
+  }
+}
+
+@layer utilities {
+  .font-quicksand {
+    font-family: 'Quicksand', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  /* Soft blurred decorative blob — place inside a relative container.
+     Pair with .palette-blob-{teal|yellow|orange|green} for color. */
+  .palette-blob {
+    pointer-events: none;
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(48px);
+    opacity: calc(0.18 * var(--palette-on, 0));
+    transition: opacity 400ms ease;
+  }
+  .palette-blob-teal   { background: hsl(var(--palette-teal)); }
+  .palette-blob-yellow { background: hsl(var(--palette-yellow)); }
+  .palette-blob-orange { background: hsl(var(--palette-orange)); }
+  .palette-blob-green  { background: hsl(var(--palette-green)); }
+
+  /* Subtle hover glow — applies only on default theme. */
+  .palette-hover-glow {
+    position: relative;
+    isolation: isolate;
+  }
+  .palette-hover-glow::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: linear-gradient(
+      135deg,
+      hsl(var(--palette-teal) / 0.35),
+      hsl(var(--palette-green) / 0.35)
+    );
+    filter: blur(10px);
+    opacity: 0;
+    z-index: -1;
+    pointer-events: none;
+    transition: opacity 300ms ease;
+  }
+  .palette-hover-glow:hover::after,
+  .palette-hover-glow:focus-visible::after {
+    opacity: calc(0.6 * var(--palette-on, 0));
+  }
+
+  /* Loading shimmer — palette-tinted on default theme, neutral elsewhere. */
+  .palette-shimmer {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--muted)) 0%,
+      hsl(var(--palette-teal) / calc(0.10 * var(--palette-on, 0))) 50%,
+      hsl(var(--muted)) 100%
+    );
+    background-size: 200% 100%;
+    animation: palette-shimmer-slide 1.6s infinite linear;
+  }
+  @keyframes palette-shimmer-slide {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+}
+
+/* Sidebar uses the current theme tokens */
 [data-sidebar="sidebar"] {
-  background-color: hsl(0 0% 100%);
-  color: hsl(142 71% 25%);
+  background-color: hsl(var(--sidebar-background));
+  color: hsl(var(--sidebar-foreground));
 }
 [data-sidebar="menu-button"] {
-  color: hsl(142 71% 25%) !important;
+  color: hsl(var(--sidebar-foreground)) !important;
 }
 [data-sidebar="menu-button"] svg {
-  color: hsl(142 71% 25%) !important;
+  color: hsl(var(--sidebar-foreground)) !important;
+}
+[data-sidebar="menu-button"][data-active="true"] {
+  background-color: hsl(var(--sidebar-primary) / 0.18) !important;
+  color: hsl(var(--sidebar-primary)) !important;
+  font-weight: 600 !important;
+  box-shadow: inset 3px 0 0 0 hsl(var(--sidebar-primary));
+}
+[data-sidebar="menu-button"][data-active="true"] svg {
+  color: hsl(var(--sidebar-primary)) !important;
+}
+[data-sidebar="menu-button"][data-active="true"]:hover {
+  background-color: hsl(var(--sidebar-primary) / 0.24) !important;
+  color: hsl(var(--sidebar-primary)) !important;
 }
 [data-sidebar="group-label"] {
-  color: hsl(142 40% 40%);
+  color: hsl(var(--sidebar-foreground) / 0.7);
 }
 
 :root {
-  --sidebar: hsl(0 0% 100%);
-  --sidebar-foreground: hsl(142 50% 10%);
-  --sidebar-primary: hsl(142 71% 38%);
-  --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(142 30% 94%);
-  --sidebar-accent-foreground: hsl(142 50% 15%);
-  --sidebar-border: hsl(142 71% 38%);
-  --sidebar-ring: hsl(142 71% 38%);
-}
-
-.dark {
-  --sidebar: hsl(142 40% 6%);
-  --sidebar-foreground: hsl(142 15% 72%);
-  --sidebar-primary: hsl(142 71% 45%);
-  --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(142 25% 12%);
-  --sidebar-accent-foreground: hsl(142 15% 92%);
-  --sidebar-border: hsl(142 71% 38%);
-  --sidebar-ring: hsl(142 71% 45%);
+  --sidebar: hsl(var(--sidebar-background));
 }
 
 @theme inline {
@@ -133,12 +362,12 @@
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar: hsl(var(--sidebar-background));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
 }

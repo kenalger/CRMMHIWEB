@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { LoadingButton } from '@/components/shared/LoadingButton'
 import { Input } from '@/components/ui/input'
 import {
   Dialog,
@@ -98,7 +99,7 @@ export function AdminCreateTaskModal({ open, onOpenChange, onSuccess }: AdminCre
                 <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl><SelectTrigger><SelectValue placeholder="Select member" /></SelectTrigger></FormControl>
                   <SelectContent>
-                    {members.map((m) => (
+                    {members.filter((m) => m.role !== 'Admin' && m.role !== 'Supervisor').map((m) => (
                       <SelectItem key={m.userId} value={String(m.userId)}>
                         {m.firstName} {m.lastName}
                       </SelectItem>
@@ -133,10 +134,10 @@ export function AdminCreateTaskModal({ open, onOpenChange, onSuccess }: AdminCre
               </FormItem>
             )} />
             <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>Cancel</Button>
-              <Button type="submit" disabled={isLoading}>
-                {isLoading ? 'Creating...' : 'Create Task'}
-              </Button>
+              <Button type="button" variant="outline" onClick={() => handleOpenChange(false)} disabled={isLoading}>Cancel</Button>
+              <LoadingButton type="submit" loading={isLoading} loadingText="Creating...">
+                Create Task
+              </LoadingButton>
             </div>
           </form>
         </Form>

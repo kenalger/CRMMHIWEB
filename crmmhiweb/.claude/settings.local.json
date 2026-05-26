@@ -9,5 +9,9 @@
       "Bash(findstr :5036)",
       "Bash(tasklist /FI \"PID eq 23192\" /FO LIST)"
     ]
-  }
+  },
+  "enabledMcpjsonServers": [
+    "supabase"
+  ],
+  "enableAllProjectMcpServers": true
 }

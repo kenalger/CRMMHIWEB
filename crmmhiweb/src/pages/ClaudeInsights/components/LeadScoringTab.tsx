@@ -1,72 +1,119 @@
 import { useState } from 'react'
-import { Target, Copy, RefreshCw } from 'lucide-react'
+import { Target, Copy, RefreshCw, Sparkles, CheckCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Separator } from '@/components/ui/separator'
+import { MarkdownRenderer } from '@/components/shared/MarkdownRenderer'
 import { useClaudeInsightsStore } from '@/store/useClaudeInsightsStore'
 import { ProspectSelector } from './ProspectSelector'
 import type { OpportunityResponse } from '@/types/opportunity.types'
 
 export function LeadScoringTab() {
   const [selected, setSelected] = useState<OpportunityResponse | null>(null)
+  const [copied, setCopied] = useState(false)
   const { result, isGenerating, error, scoreLead, clearResult } = useClaudeInsightsStore()
 
   const handleSelect = (prospect: OpportunityResponse | null) => {
     setSelected(prospect)
     clearResult()
+    setCopied(false)
   }
 
   const handleGenerate = () => {
     if (!selected) return
+    setCopied(false)
     void scoreLead(selected.id)
   }
 
   const handleCopy = () => {
     if (result) {
       void navigator.clipboard.writeText(result)
+      setCopied(true)
       toast.success('Copied to clipboard')
+      setTimeout(() => setCopied(false), 2000)
     }
   }
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        Select a prospect to automatically score the lead based on engagement, value, and risk factors.
-      </p>
-      <ProspectSelector selected={selected} onSelect={handleSelect} />
-      {selected && (
-        <Button onClick={handleGenerate} disabled={isGenerating}>
-          <Target className="h-4 w-4 mr-2" />
-          {isGenerating ? 'Scoring...' : 'Score Lead with Claude'}
-        </Button>
-      )}
-      {isGenerating && (
-        <div className="space-y-2">
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-3/4" />
-          <Skeleton className="h-4 w-1/2" />
+    <Card>
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+            <Target className="h-4.5 w-4.5 text-primary" />
+          </div>
+          <div>
+            <CardTitle className="text-base">Lead Scoring</CardTitle>
+            <CardDescription>Automatically score leads based on engagement, deal value, and risk factors.</CardDescription>
+          </div>
         </div>
-      )}
-      {error && <p className="text-sm text-destructive">{error}</p>}
-      {result && (
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-base">Lead Score</CardTitle>
-            <div className="flex gap-1">
-              <Button variant="ghost" size="icon" onClick={handleCopy}>
-                <Copy className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="icon" onClick={handleGenerate} disabled={isGenerating}>
-                <RefreshCw className="h-4 w-4" />
-              </Button>
+      </CardHeader>
+      <Separator />
+      <CardContent className="pt-6 space-y-5">
+        <div className="space-y-2">
+          <label className="text-sm font-medium">Select Deal</label>
+          <ProspectSelector selected={selected} onSelect={handleSelect} />
+        </div>
+
+        {selected && !result && (
+          <Button onClick={handleGenerate} disabled={isGenerating} className="w-full sm:w-auto">
+            {isGenerating ? (
+              <>
+                <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                Scoring Lead...
+              </>
+            ) : (
+              <>
+                <Sparkles className="h-4 w-4 mr-2" />
+                Score Lead with AI
+              </>
+            )}
+          </Button>
+        )}
+
+        {isGenerating && (
+          <div className="rounded-lg border bg-muted/30 p-6 space-y-3">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+              <span className="text-xs font-medium text-muted-foreground">AI is evaluating lead quality...</span>
             </div>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm whitespace-pre-wrap">{result}</p>
-          </CardContent>
-        </Card>
-      )}
-    </div>
+            <div className="h-3 w-1/3 rounded bg-muted animate-pulse" />
+            <div className="h-3 w-full rounded bg-muted animate-pulse" />
+            <div className="h-3 w-4/5 rounded bg-muted animate-pulse" />
+            <div className="h-3 w-2/3 rounded bg-muted animate-pulse" />
+          </div>
+        )}
+
+        {error && (
+          <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+            <p className="text-sm text-destructive">{error}</p>
+          </div>
+        )}
+
+        {result && (
+          <div className="rounded-lg border bg-muted/20 overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 bg-muted/40 border-b">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-3.5 w-3.5 text-primary" />
+                <span className="text-sm font-medium">AI Lead Score</span>
+              </div>
+              <div className="flex gap-1">
+                <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={handleCopy}>
+                  {copied ? <CheckCheck className="h-3.5 w-3.5 mr-1.5" /> : <Copy className="h-3.5 w-3.5 mr-1.5" />}
+                  {copied ? 'Copied' : 'Copy'}
+                </Button>
+                <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={handleGenerate} disabled={isGenerating}>
+                  <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
+                  Regenerate
+                </Button>
+              </div>
+            </div>
+            <div className="p-5">
+              <MarkdownRenderer content={result} />
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   )
 }

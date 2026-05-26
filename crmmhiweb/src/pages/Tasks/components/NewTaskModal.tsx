@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
-import { PlusCircle, X, Search, MapPin, Briefcase } from 'lucide-react'
+import { PlusCircle, X, Search, Briefcase, UserPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { LoadingButton } from '@/components/shared/LoadingButton'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -22,12 +23,11 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { tasksService } from '@/services/tasksService'
-import { taskRelationItinerariesService } from '@/services/taskRelationItinerariesService'
 import { opportunitiesService } from '@/services/opportunitiesService'
-import { itinerariesService } from '@/services/itinerariesService'
 import { getErrorMessage } from '@/services/api'
+import { useAuthStore } from '@/store/useAuthStore'
+import { useOrganizationStore } from '@/store/useOrganizationStore'
 import type { OpportunityResponse } from '@/types/opportunity.types'
-import type { ItineraryResponse } from '@/types/itinerary.types'
 
 const schema = z.object({
   description: z.string().min(1, 'Description is required'),
@@ -37,24 +37,6 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-const dialogStyle = {
-  ['--background' as string]: '0 0% 100%',
-  ['--foreground' as string]: '142 50% 8%',
-  ['--card' as string]: '0 0% 100%',
-  ['--card-foreground' as string]: '142 50% 8%',
-  ['--popover' as string]: '0 0% 100%',
-  ['--popover-foreground' as string]: '142 50% 8%',
-  ['--muted-foreground' as string]: '142 20% 40%',
-  ['--muted' as string]: '142 20% 95%',
-  ['--accent' as string]: '142 30% 92%',
-  ['--accent-foreground' as string]: '142 50% 15%',
-  ['--border' as string]: '142 71% 38%',
-  ['--input' as string]: '142 71% 38%',
-  ['--ring' as string]: '142 71% 38%',
-  backgroundColor: 'hsl(0 0% 100%)',
-  color: 'hsl(142 50% 8%)',
-}
-
 interface NewTaskModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -63,6 +45,25 @@ interface NewTaskModalProps {
 
 export function NewTaskModal({ open, onOpenChange, onSuccess }: NewTaskModalProps) {
   const [isLoading, setIsLoading] = useState(false)
+  const user = useAuthStore((s) => s.user)
+  const { members, fetchMembers } = useOrganizationStore()
+  const canAssign = user?.role === 'Admin' || user?.role === 'CoAdmin' || user?.role === 'Supervisor'
+
+  // Member picker
+  const [assignToUserId, setAssignToUserId] = useState<number | null>(null)
+  const [assignToName, setAssignToName] = useState('')
+  const [showMemberPicker, setShowMemberPicker] = useState(false)
+  const [memberSearch, setMemberSearch] = useState('')
+
+  useEffect(() => {
+    if (open && canAssign) void fetchMembers()
+  }, [open, canAssign, fetchMembers])
+
+  const filteredMembers = members.filter((m) => m.role !== 'Admin' && m.role !== 'Supervisor').filter((m) => {
+    if (!memberSearch) return true
+    const name = `${m.firstName} ${m.lastName}`.toLowerCase()
+    return name.includes(memberSearch.toLowerCase()) || m.email.toLowerCase().includes(memberSearch.toLowerCase())
+  })
 
   // Prospect picker
   const [opportunityId, setOpportunityId] = useState<string | null>(null)
@@ -71,33 +72,15 @@ export function NewTaskModal({ open, onOpenChange, onSuccess }: NewTaskModalProp
   const [opportunitySearch, setOpportunitySearch] = useState('')
   const [opportunityResults, setOpportunityResults] = useState<OpportunityResponse[]>([])
 
-  // Itinerary picker
-  const [itineraryId, setItineraryId] = useState('')
-  const [itineraryName, setItineraryName] = useState('')
-  const [showItineraryPicker, setShowItineraryPicker] = useState(false)
-  const [itinerarySearch, setItinerarySearch] = useState('')
-  const [allItineraries, setAllItineraries] = useState<ItineraryResponse[]>([])
-
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { description: '', priority: 'Medium', completeAt: '' },
   })
 
-  // Fetch itineraries once when dialog opens
-  useEffect(() => {
-    if (open) {
-      itinerariesService.getAll(1, 100).then((res) => setAllItineraries(res.data.items)).catch(() => {})
-    }
-  }, [open])
-
-  const filteredItineraries = itinerarySearch
-    ? allItineraries.filter((i) => i.title.toLowerCase().includes(itinerarySearch.toLowerCase()))
-    : allItineraries
-
   const handleOpportunitySearch = async (text: string) => {
     setOpportunitySearch(text)
     try {
-      const res = await opportunitiesService.getByOrganizationAndUser(1, 20, text || undefined)
+      const res = await opportunitiesService.getByOrganizationAndUser(1, 20, { search: text || undefined })
       setOpportunityResults(res.data.items)
     } catch {
       // ignore
@@ -110,15 +93,15 @@ export function NewTaskModal({ open, onOpenChange, onSuccess }: NewTaskModalProp
   }
 
   const resetPickers = () => {
+    setAssignToUserId(null)
+    setAssignToName('')
+    setShowMemberPicker(false)
+    setMemberSearch('')
     setOpportunityId(null)
     setOpportunityName('')
     setShowOpportunityPicker(false)
     setOpportunitySearch('')
     setOpportunityResults([])
-    setItineraryId('')
-    setItineraryName('')
-    setShowItineraryPicker(false)
-    setItinerarySearch('')
   }
 
   const handleOpenChange = (open: boolean) => {
@@ -132,16 +115,24 @@ export function NewTaskModal({ open, onOpenChange, onSuccess }: NewTaskModalProp
   const onSubmit = async (values: FormValues) => {
     setIsLoading(true)
     try {
-      const newTask = await tasksService.create({
-        description: values.description,
-        opportunityId: opportunityId,
-        priority: values.priority,
-        completeAt: new Date(values.completeAt).toISOString(),
-      })
-      if (itineraryId) {
-        await taskRelationItinerariesService.create({ itineraryId, taskId: newTask.data.id })
+      if (assignToUserId) {
+        await tasksService.adminCreate({
+          assignToUserId,
+          description: values.description,
+          opportunityId: opportunityId,
+          priority: values.priority,
+          completeAt: new Date(values.completeAt).toISOString(),
+        })
+        toast.success('Task created and assigned')
+      } else {
+        await tasksService.create({
+          description: values.description,
+          opportunityId: opportunityId,
+          priority: values.priority,
+          completeAt: new Date(values.completeAt).toISOString(),
+        })
+        toast.success('Task created')
       }
-      toast.success('Task created')
       onOpenChange(false)
       form.reset()
       resetPickers()
@@ -155,7 +146,7 @@ export function NewTaskModal({ open, onOpenChange, onSuccess }: NewTaskModalProp
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-lg" style={dialogStyle}>
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>New Task</DialogTitle>
         </DialogHeader>
@@ -194,15 +185,101 @@ export function NewTaskModal({ open, onOpenChange, onSuccess }: NewTaskModalProp
               )} />
             </div>
 
+            {/* ── Assign To (optional, Admin/CoAdmin only) ── */}
+            {canAssign && (
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium">Assign To (optional)</label>
+
+                {assignToUserId && assignToName ? (
+                  <div className="flex items-center gap-2">
+                    <div className="flex flex-1 items-center gap-2 rounded-md border px-3 py-2 text-sm">
+                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                        {assignToName.split(' ').map((n) => n[0]).join('').slice(0, 2)}
+                      </div>
+                      <span className="flex-1 truncate font-medium">{assignToName}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => { setAssignToUserId(null); setAssignToName('') }}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border text-muted-foreground hover:text-foreground"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ) : !showMemberPicker ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowMemberPicker(true)}
+                    className="flex w-full items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold text-primary hover:bg-accent"
+                  >
+                    <UserPlus className="h-4 w-4" />
+                    Select a team member
+                  </button>
+                ) : (
+                  <div className="rounded-md border">
+                    <div className="flex items-center gap-2 border-b px-3 py-2">
+                      <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <input
+                        autoFocus
+                        className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+                        placeholder="Search members…"
+                        value={memberSearch}
+                        onChange={(e) => setMemberSearch(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => { setShowMemberPicker(false); setMemberSearch('') }}
+                      >
+                        <X className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+                      </button>
+                    </div>
+                    <div className="max-h-36 overflow-y-auto">
+                      <button
+                        type="button"
+                        className="flex w-full items-center gap-2 px-3 py-2 text-sm text-muted-foreground hover:bg-accent"
+                        onClick={() => { setAssignToUserId(null); setAssignToName(''); setShowMemberPicker(false); setMemberSearch('') }}
+                      >
+                        <X className="h-3.5 w-3.5" /> None (assign to myself)
+                      </button>
+                      {filteredMembers.map((m) => (
+                        <button
+                          key={m.userId}
+                          type="button"
+                          className="flex w-full items-center gap-2 border-t px-3 py-2 text-left text-sm hover:bg-accent"
+                          onClick={() => {
+                            setAssignToUserId(m.userId)
+                            setAssignToName(`${m.firstName} ${m.lastName}`)
+                            setShowMemberPicker(false)
+                            setMemberSearch('')
+                          }}
+                        >
+                          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                            {m.firstName[0]}{m.lastName[0]}
+                          </div>
+                          <div className="flex-1 overflow-hidden">
+                            <div className="truncate font-medium">{m.firstName} {m.lastName}</div>
+                            <div className="truncate text-xs text-muted-foreground">{m.email}</div>
+                          </div>
+                        </button>
+                      ))}
+                      {filteredMembers.length === 0 && (
+                        <div className="px-3 py-4 text-center text-xs text-muted-foreground">No members found</div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* ── Prospect (optional) ── */}
             <div className="space-y-1.5">
-              <label className="text-sm font-medium">Prospect (optional)</label>
+              <label className="text-sm font-medium">Deal (optional)</label>
 
               {opportunityId && opportunityName ? (
                 /* Selected state */
                 <div className="flex items-center gap-2">
                   <div className="flex flex-1 items-center gap-2 rounded-md border px-3 py-2 text-sm">
-                    <Briefcase className="h-4 w-4 shrink-0 text-[#047857]" />
+                    <Briefcase className="h-4 w-4 shrink-0 text-primary" />
                     <span className="flex-1 truncate font-medium">{opportunityName}</span>
                   </div>
                   <button
@@ -218,10 +295,10 @@ export function NewTaskModal({ open, onOpenChange, onSuccess }: NewTaskModalProp
                 <button
                   type="button"
                   onClick={openOpportunityPicker}
-                  className="flex w-full items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold text-[#047857] hover:bg-accent"
+                  className="flex w-full items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold text-primary hover:bg-accent"
                 >
                   <PlusCircle className="h-4 w-4" />
-                  Select a prospect
+                  Select a deal
                 </button>
               ) : (
                 /* Open state — inline search + list */
@@ -231,7 +308,7 @@ export function NewTaskModal({ open, onOpenChange, onSuccess }: NewTaskModalProp
                     <input
                       autoFocus
                       className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-                      placeholder="Search prospects…"
+                      placeholder="Search deals…"
                       value={opportunitySearch}
                       onChange={(e) => void handleOpportunitySearch(e.target.value)}
                     />
@@ -263,8 +340,8 @@ export function NewTaskModal({ open, onOpenChange, onSuccess }: NewTaskModalProp
                           setOpportunitySearch('')
                         }}
                       >
-                        <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#047857]/10">
-                          <Briefcase className="h-3 w-3 text-[#047857]" />
+                        <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                          <Briefcase className="h-3 w-3 text-primary" />
                         </div>
                         <div className="flex-1 overflow-hidden">
                           <div className="truncate font-medium">{opp.name}</div>
@@ -273,87 +350,7 @@ export function NewTaskModal({ open, onOpenChange, onSuccess }: NewTaskModalProp
                       </button>
                     ))}
                     {opportunityResults.length === 0 && (
-                      <div className="px-3 py-4 text-center text-xs text-muted-foreground">No prospects found</div>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* ── Itinerary (optional) ── */}
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium">Itinerary (optional)</label>
-
-              {itineraryId && itineraryName ? (
-                /* Selected state */
-                <div className="flex items-center gap-2">
-                  <div className="flex flex-1 items-center gap-2 rounded-md border px-3 py-2 text-sm">
-                    <MapPin className="h-4 w-4 shrink-0 text-[#047857]" />
-                    <span className="flex-1 truncate font-medium">{itineraryName}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => { setItineraryId(''); setItineraryName('') }}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border text-muted-foreground hover:text-foreground"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-              ) : !showItineraryPicker ? (
-                /* Closed state — select button */
-                <button
-                  type="button"
-                  onClick={() => setShowItineraryPicker(true)}
-                  className="flex w-full items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold text-[#047857] hover:bg-accent"
-                >
-                  <PlusCircle className="h-4 w-4" />
-                  Select an itinerary
-                </button>
-              ) : (
-                /* Open state — inline search + list */
-                <div className="rounded-md border">
-                  <div className="flex items-center gap-2 border-b px-3 py-2">
-                    <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-                    <input
-                      autoFocus
-                      className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-                      placeholder="Search itineraries…"
-                      value={itinerarySearch}
-                      onChange={(e) => setItinerarySearch(e.target.value)}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => { setShowItineraryPicker(false); setItinerarySearch('') }}
-                    >
-                      <X className="h-4 w-4 text-muted-foreground hover:text-foreground" />
-                    </button>
-                  </div>
-                  <div className="max-h-36 overflow-y-auto">
-                    {filteredItineraries.map((itin) => (
-                      <button
-                        key={itin.id}
-                        type="button"
-                        className="flex w-full items-center gap-2 border-t px-3 py-2 text-left text-sm hover:bg-accent first:border-t-0"
-                        onClick={() => {
-                          setItineraryId(String(itin.id))
-                          setItineraryName(itin.title)
-                          setShowItineraryPicker(false)
-                          setItinerarySearch('')
-                        }}
-                      >
-                        <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#047857]/10">
-                          <MapPin className="h-3 w-3 text-[#047857]" />
-                        </div>
-                        <div className="flex-1 overflow-hidden">
-                          <div className="truncate font-medium">{itin.title}</div>
-                          <div className="text-xs text-muted-foreground">
-                            {itin.status} · {new Date(itin.createdDate).toLocaleDateString()}
-                          </div>
-                        </div>
-                      </button>
-                    ))}
-                    {filteredItineraries.length === 0 && (
-                      <div className="px-3 py-4 text-center text-xs text-muted-foreground">No itineraries found</div>
+                      <div className="px-3 py-4 text-center text-xs text-muted-foreground">No deals found</div>
                     )}
                   </div>
                 </div>
@@ -361,12 +358,12 @@ export function NewTaskModal({ open, onOpenChange, onSuccess }: NewTaskModalProp
             </div>
 
             <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
+              <Button type="button" variant="outline" onClick={() => handleOpenChange(false)} disabled={isLoading}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isLoading}>
-                {isLoading ? 'Saving...' : 'Create Task'}
-              </Button>
+              <LoadingButton type="submit" loading={isLoading} loadingText="Saving...">
+                Create Task
+              </LoadingButton>
             </div>
 
           </form>
